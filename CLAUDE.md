@@ -92,6 +92,20 @@ projeto já quebrou alguma vez.
 
 ---
 
+## Workflows
+
+| arquivo | o que faz | quando roda | escreve no repo |
+|---|---|---|---|
+| `ci.yml` | lint e testes | push, pull request, manual | não (`contents: read`) |
+| `atualizar-ppi.yml` | coleta o PPI, reconstrói o painel e commita | `0 23 * * 1` (20h BRT de segunda) e retentativa `0 11 * * *`; push em `scripts/`; manual | **sim** |
+| `sincronizar-convencoes.yml` | traz o `CONVENCOES-COMUNS.md` canônico | `17 8 * * 1`; manual | **sim** (via PR) |
+| `pages-build-deployment` | publicação do Pages, gerida pelo GitHub | push na `main` | não |
+
+A segunda agenda do `atualizar-ppi.yml` é retentativa diária, não uma segunda
+coleta: a ANP publica na segunda, e quando o arquivo não aparece a rodada
+degrada com aviso em vez de falhar. Quem decide erro contra aviso é o
+`coleta.json`, pela insistência da falha.
+
 ## Antes de commitar
 
 ```bash
