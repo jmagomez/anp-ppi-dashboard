@@ -167,3 +167,12 @@ e o console sem erro.
   de regressão contra um instante conhecido, não validação da semana corrente.
 - **Sem teste de fumaça do dashboard.** Um headless que carregue a página e confira
   console limpo mais os elementos principais fecharia o único buraco grande da suíte.
+
+## Convenções comuns a todos os pipelines
+
+@CONVENCOES-COMUNS.md
+
+Esse arquivo é uma cópia sincronizada de
+https://github.com/jmagomez/convencoes-claude. Não edite a cópia daqui: a
+próxima sincronização a sobrescreve sem avisar. Mude a fonte, e o workflow
+"Sincronizar convenções" traz a mudança de volta.
