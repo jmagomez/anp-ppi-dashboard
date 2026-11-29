@@ -9,17 +9,17 @@
   "residuo_acusa": 0.5
  },
  "resumo": {
-  "erro": 0,
-  "aviso": 3,
+  "erro": 1,
+  "aviso": 2,
   "info": 2
  },
  "alertas": [
   {
-   "nivel": "aviso",
+   "nivel": "erro",
    "codigo": "fonte_indisponivel",
    "produto": null,
    "label": null,
-   "texto": "Nao foi possivel baixar o arquivo da ANP em 2 dias seguido(s), desde 27/11/2026. O painel segue mostrando a ultima coleta bem sucedida (semana ate 20/11/2026). Ultimo erro: download falhou em https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arq-ppi/ppi.xlsx apos 5 tentativas: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')). Enquanto isto durar, nenhum numero desta pagina e novo."
+   "texto": "Nao foi possivel baixar o arquivo da ANP em 3 dias seguido(s), desde 27/11/2026. O painel segue mostrando a ultima coleta bem sucedida (semana ate 20/11/2026). Ultimo erro: download falhou em https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arq-ppi/ppi.xlsx apos 5 tentativas: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')). Enquanto isto durar, nenhum numero desta pagina e novo. Tres dias ou mais deixa de ser oscilacao da origem: confira se a URL mudou de lugar e se a ANP nao passou a recusar o runner."
   },
   {
    "codigo": "cobertura_a_vencer",
@@ -94,5 +94,5 @@
    "presumida": true
   }
  ],
- "coleta_falhou_em": "2026-11-28T15:36:24-03:00"
+ "coleta_falhou_em": "2026-11-29T15:58:09-03:00"
 }
