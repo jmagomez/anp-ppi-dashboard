@@ -89,8 +89,12 @@ def resumo(ppi, defas):
         var = (atual / ant - 1) * 100 if (atual and ant) else None
 
         d = (defas or {}).get("products", {}).get(key)
-        dw = d["weeks"][-1] if d else None
-        dprev = d["weeks"][-2] if d and len(d["weeks"]) > 1 else None
+        # `weeks` vazio e possivel quando nenhuma semana do produto casa com
+        # uma aliquota vigente. Indexar direto levantava IndexError e derrubava
+        # o e-mail inteiro -- inclusive o resumo do PPI, que nao depende disso.
+        dsem = (d or {}).get("weeks") or []
+        dw = dsem[-1] if dsem else None
+        dprev = dsem[-2] if len(dsem) > 1 else None
 
         linhas.append({
             "key": key,
@@ -108,8 +112,37 @@ def resumo(ppi, defas):
             "defasagem": dw["gap"] if dw else None,
             "defasagem_pct": dw["gap_pct"] if dw else None,
             "defasagem_ant": dprev["gap_pct"] if dprev else None,
+            # Leitura historica pronta, gerada em scripts/estatistica.py. O
+            # e-mail nao recalcula nem reescreve a frase: um numero so, num
+            # lugar so, para o painel e para o e-mail nao divergirem.
+            "estatistica": (d or {}).get("estatistica") if dw else None,
         })
     return linhas
+
+
+def _contexto_historico(est):
+    """Sequencia recorde e posicao extrema, em uma oracao, ou string vazia.
+
+    Entra como complemento do alerta de defasagem em vez de virar item
+    proprio: tres linhas sobre o mesmo produto na mesma caixa ensinam o leitor
+    a pular a caixa inteira.
+    """
+    if not est:
+        return ""
+    partes = []
+    pers = est.get("persistencia") or {}
+    if pers.get("e_recorde"):
+        partes.append(
+            f"{pers['semanas']} semanas seguidas {pers['sinal']} dela, a maior "
+            f"sequência desde {dfmt(est['inicio'])}"
+        )
+    if est.get("extremo") and est.get("percentil") is not None:
+        lado = "negativas" if est["extremo"] == "minimo" else "positivas"
+        partes.append(
+            f"entre as mais {lado} da série, no percentil "
+            f"{nfmt(est['percentil'], 1)} de {est['semanas_na_serie']} semanas"
+        )
+    return " e ".join(partes)
 
 
 def alertas(linhas):
@@ -118,12 +151,19 @@ def alertas(linhas):
         nome = l["titulo"]
         if l["defasagem_pct"] is not None:
             quando = f" (semana de {dfmt(l['fim_def'])})" if l["fim_def"] else ""
+            contexto = _contexto_historico(l.get("estatistica"))
             if abs(l["defasagem_pct"]) >= LIM_DEFASAGEM:
                 lado = "abaixo" if l["defasagem_pct"] < 0 else "acima"
                 out.append(
                     f"{nome}: preço interno {nfmt(abs(l['defasagem_pct']), 1)}% {lado} "
-                    f"da paridade de importação{quando}."
+                    f"da paridade de importação{quando}"
+                    + (f" — {contexto}." if contexto else ".")
                 )
+            elif contexto:
+                # Defasagem dentro do limiar, mas em posicao historica extrema
+                # ou em sequencia recorde: o limiar de 15% sozinho perderia o
+                # fato, porque ele nao sabe nada sobre a serie.
+                out.append(f"{nome}: {contexto}{quando}.")
             if (l["defasagem_ant"] is not None
                     and l["defasagem_pct"] * l["defasagem_ant"] < 0):
                 out.append(
@@ -237,6 +277,9 @@ def render_texto(linhas, alerts, erros, avisos, sem_ppi, sem_def):
             L.append(f"    Realização ........ {nfmt(l['realizacao'], c)}")
             L.append(f"    Defasagem ......... {nfmt(l['defasagem'], c)}  "
                      f"({pfmt(l['defasagem_pct'])})")
+            leitura = (l.get("estatistica") or {}).get("leitura")
+            if leitura:
+                L.append(f"    Histórico ......... {leitura}")
         else:
             L.append("    Defasagem ......... não publicada para este produto")
         L.append("")
@@ -256,6 +299,19 @@ def _caixa(titulo, itens, fundo, borda, cor_titulo, cor_texto):
     <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:{cor_titulo};margin-bottom:7px;">{titulo}</div>
     <ul style="margin:0;padding-left:17px;font-size:13px;color:{cor_texto};line-height:1.6;">{li}</ul>
   </div>"""
+
+
+def _leitura_html(l, cor_texto):
+    """Uma linha com a leitura historica, abaixo do numero da semana.
+
+    O texto vem pronto do artefato: aqui so se escolhe onde ele aparece.
+    """
+    leitura = (l.get("estatistica") or {}).get("leitura")
+    if not leitura:
+        return ""
+    return (f'<p style="margin:9px 0 0;padding-top:8px;border-top:1px solid #EEF1F6;'
+            f'font-size:11.5px;color:{cor_texto};line-height:1.6;">'
+            f'<b>Histórico:</b> {leitura}</p>')
 
 
 def render_html(linhas, alerts, erros, avisos, sem_ppi, sem_def):
@@ -314,7 +370,7 @@ def render_html(linhas, alerts, erros, avisos, sem_ppi, sem_def):
           <td style="padding:7px 0 0;text-align:right;font-weight:650;color:{cor(l['defasagem_pct'])};">{nfmt(l['defasagem'], c)}</td>
           <td style="padding:7px 0 0 12px;text-align:right;font-weight:650;color:{cor(l['defasagem_pct'])};">{pfmt(l['defasagem_pct'])}</td>
         </tr>
-      </table>"""
+      </table>{_leitura_html(l, MUT)}"""
         else:
             bloco = f"""
       <table role="presentation" style="width:100%;border-collapse:collapse;font-size:13px;">{linha_ppi}
