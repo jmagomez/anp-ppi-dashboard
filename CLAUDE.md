@@ -173,6 +173,36 @@ e o console sem erro.
   responde, o problema é o cliente, não o endereço. Daí os cabeçalhos de navegador
   e o `Referer` em `comum.HEADERS` — e daí também o modo degradado, porque contra
   bloqueio de IP nenhuma quantidade de paciência resolve.
+- **Cabeçalho de navegador não resolve bloqueio de borda.** O run #158 (24/11/2026)
+  rodou com UA de Chrome, `Referer` e `Accept-Language` e tomou o mesmo
+  `ConnectionResetError(104)` nas cinco tentativas. A hipótese do User-Agent está
+  **testada e refutada**: não gaste tempo refinando cabeçalho.
+- **Não existe espelho do PPI.** Levantamento de 23/11/2026, registrado aqui para
+  ninguém refazer a busca:
+
+  | onde | resultado |
+  |---|---|
+  | `dados.gov.br` | **não tem o PPI.** A busca por "paridade" devolve 7 conjuntos, todos de paridade do poder de compra do IPEA. Conferi que a busca funciona antes de concluir. |
+  | `anp.gov.br` (host legado) | **redireciona** para `www.gov.br/anp`. Mesma borda, mesmo bloqueio. |
+  | redistribuidores (ABICOM e afins) | publicam a **defasagem calculada**, não a planilha bruta. Trocaria a procedência do dado por uma de terceiro, que este projeto trata como propriedade de primeira classe. |
+
+  Se a coleta voltar a ser bloqueada, a escada de escalada, do mais barato ao mais caro:
+
+  1. **esperar.** Bloqueio de reputação costuma ser temporário, e o painel aguenta
+     esperar sem mentir: ele diz há quantos dias não coleta e de quando é o número na
+     tela. Foi o que bastou em 2026 — a coleta parou depois de 16/11 e voltou em
+     09/12, sem que nenhum dos degraus abaixo fosse necessário;
+  2. **reclamar à ANP.** É a única correção de verdade se o bloqueio for permanente:
+     somos um cliente legítimo, uma requisição por dia, de dado público;
+  3. **mover só o download** para um host fora da faixa da Azure (worker, VPS pequeno)
+     que empurre o arquivo para o repositório, deixando o resto do pipeline no Actions.
+     Custa infraestrutura para manter e depende de acertar um IP que não esteja
+     bloqueado — só vale se (1) e (2) falharem;
+  4. **proxy público** (`r.jina.ai` e similares): resolve em cinco minutos e **não é
+     recomendado**. Um painel cuja proposta é integridade do dado passaria a depender
+     de um terceiro que pode cair, mudar o conteúdo ou sumir, e nada no artefato
+     registraria isso. Está escrito aqui para a tentação vir com a contraindicação
+     junto.
 - **`xlrd` lê o `.xls` da planilha de produtores; `openpyxl` lê o `.xlsx` do PPI.** São
   formatos diferentes e bibliotecas diferentes. Não troque.
 
