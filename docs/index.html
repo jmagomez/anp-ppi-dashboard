@@ -106,6 +106,13 @@ header.top{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-con
 .dl{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .faixa{border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);
   border-radius:12px;padding:12px 15px;margin-bottom:16px;font-size:13px;line-height:1.6;color:var(--txt)}
+.leitura{border:1px solid var(--line);background:var(--panel2);border-radius:12px;
+  padding:12px 15px;margin-bottom:14px;font-size:13.5px;line-height:1.65;color:var(--txt)}
+.leitura b{font-weight:640}
+.tbl .ex{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:1px 6px;border-radius:5px;margin-left:6px;white-space:nowrap}
+.tbl .ex.min{background:color-mix(in srgb,var(--down) 20%,transparent);color:var(--down)}
+.tbl .ex.max{background:color-mix(in srgb,var(--up) 20%,transparent);color:var(--up)}
 
 /* ---------- qualidade ---------- */
 .qual{display:flex;flex-direction:column;gap:8px}
@@ -208,6 +215,16 @@ footer div{margin-bottom:6px}
         <div class="chart-box">
           <canvas id="c-defcomp" role="img" aria-label="Defasagem percentual de gasolina, diesel, QAV e GLP na mesma escala."></canvas>
         </div>
+      </section>
+
+      <section class="card c12" id="card-histdef" hidden>
+        <h2>Leitura histórica da defasagem</h2>
+        <p class="hint">Onde a defasagem desta semana cai na série, há quanto tempo ela está desse lado e em quanto tempo ela costuma voltar à paridade. Sempre sobre a série inteira: o seletor de período acima não muda estes números.</p>
+        <div class="leitura" id="histdef-leitura"></div>
+        <div class="tbl-wrap">
+          <table class="tbl" id="histdef-tbl"></table>
+        </div>
+        <div class="note" id="histdef-note"></div>
       </section>
 
       <section class="card c12">
@@ -415,7 +432,7 @@ function renderChips(){
     b.innerHTML = `<span class="sw" style="background:${state.sel.has(name)?termColor(i,P().locations.length):'var(--dim)'}"></span>${name}`;
     b.onclick = () => {
       state.sel.has(name) ? state.sel.delete(name) : state.sel.add(name);
-      renderChips(); renderKPIs(); renderCharts(); renderTabela();
+      renderChips(); renderKPIs(); renderCharts(); renderTabela(); renderHistDef();
     };
     el.appendChild(b);
   });
@@ -477,6 +494,87 @@ function renderKPIs(){
   $('#b-week').textContent = last.label;
   $('#hist-hint').textContent = `${p.title} · ${p.unit} · média nacional simples destacada.`;
   $('#disp-hint').textContent = `Diferença % de cada terminal em relação à média da semana de ${semPPI}.`;
+}
+
+/* ------------------- leitura historica ------------------- */
+// Nada aqui e calculado: os numeros e a frase vem prontos do bloco
+// `estatistica` que scripts/estatistica.py grava no defasagem.json. A pagina
+// so formata. Se o artefato for de uma execucao anterior a esse modulo, o
+// cartao fica escondido em vez de mostrar celula vazia ou numero inventado.
+function histSeq(e){
+  const q = e.persistencia;
+  if(!q) return '—';
+  const base = `${q.semanas} sem. ${q.sinal}`;
+  return q.e_recorde ? `${base} · <b>recorde</b>` : `${base} <small>(rec. ${q.recorde})</small>`;
+}
+
+function histJanela(e, chave, casas){
+  const j = (e.media_por_janela || {})[chave];
+  if(!j || vazio(j.media_pct)) return '—';
+  return `${sinal(j.media_pct, 1)}<br><small>${nfmt(j.media, casas)}</small>`;
+}
+
+function histMeia(e){
+  if(vazio(e.meia_vida_semanas)) return '—<br><small>não reverte</small>';
+  return `${nfmt(e.meia_vida_semanas, 1)}<br><small>semanas</small>`;
+}
+
+function histExtremo(e){
+  if(e.extremo === 'minimo') return '<span class="ex min">mínimo</span>';
+  if(e.extremo === 'maximo') return '<span class="ex max">máximo</span>';
+  return '';
+}
+
+function renderHistDef(){
+  const card = $('#card-histdef');
+  const prods = (DEF && DEF.products) ? DEF.products : {};
+  const chaves = (DEF && DEF.order ? DEF.order : Object.keys(prods))
+    .filter(k => prods[k] && prods[k].estatistica);
+  if(!chaves.length){ card.hidden = true; return; }
+  card.hidden = false;
+
+  const atual = prods[state.p] && prods[state.p].estatistica;
+  const lead = $('#histdef-leitura');
+  if(atual && atual.leitura){
+    lead.hidden = false;
+    lead.innerHTML = `<b>${P().title}:</b> ${atual.leitura}`;
+  } else {
+    lead.hidden = true;
+  }
+
+  const head = `<thead><tr>
+      <th style="text-align:left">Produto</th>
+      <th>Defasagem</th><th>Percentil</th><th>z</th>
+      <th>Sequência</th><th>Média 12 sem.</th><th>Média 52 sem.</th><th>Meia-vida</th>
+    </tr></thead>`;
+  const body = chaves.map(k => {
+    const p = prods[k], e = p.estatistica, casas = decOf(p.unit);
+    const forte = k === state.p ? ' style="font-weight:640"' : '';
+    return `<tr${forte}>
+      <td style="text-align:left">${p.label}${histExtremo(e)}</td>
+      <td class="${e.atual_pct>0?'up':'down'}"><b>${sinal(e.atual_pct, 1)}</b></td>
+      <td>${vazio(e.percentil) ? '—' : nfmt(e.percentil, 1)}<br><small>de ${e.semanas_na_serie} sem.</small></td>
+      <td>${vazio(e.z_score) ? '—' : (e.z_score>0?'+':'') + nfmt(e.z_score, 2)}</td>
+      <td>${histSeq(e)}</td>
+      <td>${histJanela(e, '12s', casas)}</td>
+      <td>${histJanela(e, '52s', casas)}</td>
+      <td>${histMeia(e)}</td>
+    </tr>`;
+  }).join('');
+  $('#histdef-tbl').innerHTML = head + `<tbody>${body}</tbody>`
+    + `<caption>Percentil e sequência são da série de defasagem, que começa em `
+    + `${dfmt(DEF.inicio_serie)} — não da história do setor. A média da janela é `
+    + `média simples por semana, na unidade do produto: não é defasagem acumulada, `
+    + `que exigiria volume e nenhuma das duas planilhas da ANP publica volume.</caption>`;
+
+  $('#histdef-note').innerHTML =
+    '<b>Como ler.</b> <b>Percentil</b> é posição, não probabilidade: 3 quer dizer que '
+    + '3% das semanas da série foram mais negativas que esta, e nada diz sobre a semana que vem. '
+    + '<b>z</b> é a distância da média em desvios-padrão da própria série. '
+    + '<b>Sequência</b> conta semanas consecutivas do mesmo lado da paridade; zero conta como "acima". '
+    + '<b>Meia-vida</b> vem de um AR(1) estimado por mínimos quadrados sobre a série inteira — '
+    + 'é ordem de grandeza, não previsão, e some quando a série não reverte dentro de '
+    + 'dois anos ou quando o coeficiente sai de (0,1).';
 }
 
 function renderCabecalho(){
@@ -808,7 +906,8 @@ function renderMetodologia(){
 /* ------------------------- orchestration ------------------------- */
 function renderAll(){
   renderTabs(); renderChips(); renderKPIs(); renderCabecalho();
-  renderQualidade(); renderTabela(); renderCharts(); renderMetodologia();
+  renderQualidade(); renderTabela(); renderCharts(); renderHistDef();
+  renderMetodologia();
 }
 
 function bindUI(){
