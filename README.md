@@ -86,6 +86,31 @@ do **aplicado**, a alíquota mudou — corrija `scripts/tributos.json`.
 - A defasagem **não é margem nem lucro**: ignora custos logísticos, tributos estaduais e a
   estrutura comercial de cada agente.
 
+## Leitura histórica: isto é muito ou pouco, e há quanto tempo?
+
+A defasagem da semana, sozinha, não responde à pergunta que se faz ao olhar para ela.
+`−36,9%` é ruim? É pior do que o normal? Está assim desde quando? O pipeline responde a
+essas três perguntas com aritmética sobre as semanas que já estão no artefato — nenhuma
+fonte nova — em [`scripts/estatistica.py`](scripts/estatistica.py). O resultado vai para o
+bloco `estatistica` de cada produto em `docs/data/defasagem.json`, aparece no cartão
+**Leitura histórica da defasagem** do dashboard e em uma linha por produto no e-mail.
+
+| medida | o que é | o que **não** é |
+|---|---|---|
+| **percentil** | quantas semanas da série foram mais negativas que esta, em % | probabilidade; não diz nada sobre a semana que vem |
+| **z** | distância da média em desvios-padrão da própria série | teste de hipótese; a série não é normal nem independente |
+| **sequência** | semanas consecutivas do mesmo lado da paridade, e o recorde da série | previsão de quanto tempo ainda falta |
+| **média por janela** (12 e 52 semanas) | média simples da defasagem por semana, na unidade do produto | defasagem acumulada em dinheiro — isso exige **volume**, e nenhuma das duas planilhas da ANP publica volume |
+| **meia-vida** | φ de um AR(1) estimado por mínimos quadrados, convertido em `ln(0,5)/ln(φ)` | previsão; é ordem de grandeza, e some quando a série não reverte em até dois anos ou quando φ sai de (0,1) |
+
+Dois limites valem para tudo nesse bloco:
+
+- **A janela é a série, não a história do setor.** Ela começa em 04/09/2023 (170 semanas).
+  "Recorde" e "percentil 3" valem dentro dessa janela, e o painel diz isso na legenda.
+- **A frase é gerada do número.** O texto que aparece no painel e no e-mail é montado por
+  `estatistica.frase()` e gravado no próprio artefato; nenhuma afirmação sobre a série é
+  digitada no HTML ou no corpo do e-mail, onde envelheceria em silêncio.
+
 ## Alertas sobre o dado
 
 Uma lista só, em `docs/data/qualidade.json`, consumida pelo painel **Qualidade do dado** do
@@ -148,6 +173,8 @@ sintaxe em `scripts/` só aparecia às 8h da manhã, na execução agendada.
 | `tests/test_json_publicado.py` | contrato dos JSON que o dashboard busca em runtime, incluindo a identidade `defasagem = realização − PPI` |
 | `tests/test_comum.py` | escrita idempotente e formatação pt-BR |
 | `tests/test_alertas.py` | schema único dos alertas e os níveis da cobertura de alíquota |
+| `tests/test_estatistica.py` | cada decisão de método da leitura histórica: empate no percentil, zero como "acima", recorde, teto da meia-vida e série que não reverte |
+| `tests/test_email_semanal.py` | o e-mail imprime a frase pronta do artefato em vez de reescrevê-la, e um produto não vira três itens de destaque |
 
 O lint usa `ruff check --select E9,F` — só sintaxe, nome indefinido e import morto. Um CI que
 reclama de estilo no primeiro dia é um CI que todos aprendem a ignorar.
@@ -163,7 +190,12 @@ Toda segunda-feira, depois de atualizar os dados, o workflow envia um e-mail com
 - resumo do PPI por produto e variação sobre a semana anterior;
 - defasagem em R$ e em %, sempre carimbada com a sua semana;
 - **destaques**: defasagem acima de 15% em módulo, inversão de sinal e variação semanal
-  acima de 5%;
+  acima de 5%, cada um já com o contexto histórico na mesma frase — sequência recorde e
+  posição extrema entram como oração do próprio alerta, não como item separado. Uma
+  defasagem **abaixo** dos 15% também vira destaque quando está num extremo da série: o
+  limiar de 15% não sabe nada sobre o histórico do produto;
+- **histórico**: uma linha por produto com a leitura da série (sequência, percentil e média
+  de 52 semanas);
 - **precisa de revisão** e **avisos e lacunas**: erros e avisos das checagens de qualidade e
   da cobertura de alíquotas. Se algum dado faltar, o e-mail sai assim mesmo e sinaliza o que
   faltou;
@@ -198,6 +230,7 @@ CLAUDE.md                             fluxo do processo, invariantes e armadilha
 scripts/comum.py                      parsing, formatacao, semana ISO e escrita idempotente
 scripts/build_data.py                 coleta do PPI e orquestracao do pipeline
 scripts/defasagem.py                  preco de realizacao, deducao de tributos e defasagem
+scripts/estatistica.py                percentil, z, persistencia, media por janela e meia-vida
 scripts/qualidade.py                  checagens de sanidade e lista unica de alertas
 scripts/tributos.json                 aliquotas ad rem, com vigencia e fonte
 scripts/email_semanal.py              montagem e envio do e-mail
@@ -206,7 +239,7 @@ tests/                                suite de testes (pytest)
 .github/workflows/ci.yml              lint e testes a cada push
 docs/index.html                       dashboard (pagina unica, Chart.js via CDN)
 docs/data/ppi.json                    serie completa do PPI
-docs/data/defasagem.json              serie pareada PPI x realizacao + resumo da conferencia
+docs/data/defasagem.json              serie pareada, resumo da conferencia e leitura historica
 docs/data/qualidade.json              todos os alertas e os degraus de aliquota
 docs/data/diagnostico.json            rastro da extracao e validacao ponto a ponto
 docs/data/meta.json                   metadados da ultima execucao
