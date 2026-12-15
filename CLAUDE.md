@@ -24,6 +24,8 @@ GitHub Actions (atualizar-ppi.yml)
          │     baixa a planilha de produtores (.xls, via xlrd)
          │     deduz tributos de tributos.json, pareia por semana ISO
          │     confere contra pontos fixos da Síntese Semanal
+         │     estatistica.aplicar(): percentil, z, persistência, média por
+         │        janela, meia-vida e a frase de leitura, por produto
          │     grava: defasagem.json, defasagem.csv, diagnostico.json
          │
          └─► qualidade.run(products, anterior, out_dir, alertas_da_defasagem)
@@ -40,7 +42,7 @@ scripts/email_semanal.py  ──► só no cron de segunda e no disparo manual
 | arquivo | conteúdo | quem lê |
 |---|---|---|
 | `ppi.json` | série completa do PPI | dashboard |
-| `defasagem.json` | série pareada + resumo da conferência | dashboard, e-mail |
+| `defasagem.json` | série pareada + resumo da conferência + bloco `estatistica` por produto | dashboard, e-mail |
 | `qualidade.json` | **todos** os alertas + degraus | dashboard, e-mail |
 | `diagnostico.json` | rastro da extração, validação ponto a ponto, links | humano investigando |
 | `meta.json` | metadados enxutos | testes |
@@ -53,6 +55,14 @@ scripts/email_semanal.py  ──► só no cron de segunda e no disparo manual
 
 Quebrar qualquer um destes produz número errado com cara de certo. São os que o
 projeto já quebrou alguma vez.
+
+0. **A leitura histórica é gerada do número, nunca escrita à mão.** `estatistica.frase()`
+   monta a sentença e `aplicar()` a grava em `estatistica.leitura` dentro do artefato.
+   Painel e e-mail **imprimem** esse texto; não o reescrevem. Afirmação sobre a série
+   digitada no HTML ou no corpo do e-mail envelhece em silêncio — este conjunto de
+   repositórios já pagou esse defeito uma vez. A camada também não coleta nada: é
+   aritmética sobre as semanas que já estão no artefato, e por isso não pode inventar
+   dado, só interpretá-lo errado.
 
 1. **Nunca publicar sobre base tributária desconhecida.** Se não há faixa vigente em
    `tributos.json` para a semana, `deducao()` devolve `None` e a semana fica **fora**
@@ -110,7 +120,7 @@ degrada com aviso em vez de falhar. Quem decide erro contra aviso é o
 
 ```bash
 pip install -r requirements.txt pytest ruff
-pytest tests -q                       # 123 testes, todos offline
+pytest tests -q                       # 167 testes, todos offline
 ruff check --select E9,F scripts tests
 ```
 
@@ -123,6 +133,17 @@ e o console sem erro.
 
 ## Armadilhas (todas já custaram tempo)
 
+- **Somar R$/litro ao longo de semanas não dá dinheiro nenhum.** A primeira versão de
+  `estatistica.py` publicava a soma da defasagem em 52 semanas: `-26,8231 R$/litro`, e
+  para o GLP `-412 R$/13kg`. O número é dimensionalmente vazio — defasagem acumulada em
+  dinheiro exige **volume**, e nem a planilha de PPI nem a de produtores publica volume.
+  Por isso a janela publica **média por semana**, não acumulado. Se alguém quiser o
+  acumulado, a conversa começa por onde buscar volume, não por mudar esta função.
+- **Série quase com raiz unitária devolve meia-vida que parece informação.** Uma
+  tendência linear de 40 pontos dá φ = 0,9961 e meia-vida de 175,6 semanas — mais longa
+  que a série inteira, isto é, "não reverte" escrito como se fosse previsão. Daí o teto
+  `MEIA_VIDA_MAX_SEMANAS = 104`: acima dele a função devolve `None`, e painel e e-mail
+  mostram "não reverte". Mexer nesse teto muda o que a página afirma.
 - **O editor web do GitHub duplica arquivos ao colar via script.** Já triplicou o
   `index.html` e quebrou o `build_data.py`. Prefira a API (`create_or_update_file`).
   Para `.github/workflows/`, que a API do app não pode escrever, use o editor e
@@ -179,6 +200,10 @@ e o console sem erro.
   inconclusivo. Confirmar em fonte oficial e remover a marca `presumido`.
 - **A conferência cobre 15 pontos de uma edição só** (13/2026) e não inclui QAV. É teste
   de regressão contra um instante conhecido, não validação da semana corrente.
+- **Percentil e sequência são da série, não da história do setor.** A série de
+  defasagem começa em 04/09/2023 (170 semanas). "Recorde" e "percentil 3" valem dentro
+  dessa janela, e o painel e o e-mail dizem isso explicitamente. Estender a série para
+  trás depende de PPI anterior a nov/2018, que a ANP não publica.
 - **Sem teste de fumaça do dashboard.** Um headless que carregue a página e confira
   console limpo mais os elementos principais fecharia o único buraco grande da suíte.
 
