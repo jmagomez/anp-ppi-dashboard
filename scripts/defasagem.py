@@ -44,6 +44,7 @@ from pathlib import Path
 
 import requests
 
+import estatistica
 from comum import (
     HEADERS, agora_br, as_number, escrever_csv, escrever_json, hoje_br, norm,
     semana_chave, baixar,
@@ -483,7 +484,12 @@ def write_outputs(data: dict, trib: dict, out_dir: Path, resumo: dict | None = N
         ),
         "order": [k for k in MATCH if k in data],
         "validacao": resumo,
-        "products": data,
+        # Leitura historica: percentil, persistencia, media por janela e
+        # meia-vida de reversao. E aritmetica sobre as semanas que ja estao
+        # aqui -- nenhuma fonte nova --, e responde a pergunta que o numero da
+        # semana sozinho nao responde: isto e muito ou pouco, e ha quanto
+        # tempo. Ver scripts/estatistica.py.
+        "products": estatistica.aplicar({"products": data})["products"],
     }
     # Os alertas saem daqui: eles iam para este arquivo E para o diagnostico,
     # byte a byte iguais, e ainda havia a lista de qualidade.json em paralelo.
