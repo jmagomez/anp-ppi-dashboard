@@ -106,7 +106,7 @@ projeto já quebrou alguma vez.
 
 | arquivo | o que faz | quando roda | escreve no repo |
 |---|---|---|---|
-| `ci.yml` | lint e testes | push, pull request, manual | não (`contents: read`) |
+| `ci.yml` | lint, testes e teste de fumaça do painel | push, pull request, manual | não (`contents: read`) |
 | `atualizar-ppi.yml` | coleta o PPI, reconstrói o painel e commita | `0 23 * * 1` (20h BRT de segunda) e retentativa `0 11 * * *`; push em `scripts/`; manual | **sim** |
 | `sincronizar-convencoes.yml` | traz o `CONVENCOES-COMUNS.md` canônico | `17 8 * * 1`; manual | **sim** (via PR) |
 | `pages-build-deployment` | publicação do Pages, gerida pelo GitHub | push na `main` | não |
@@ -121,13 +121,20 @@ degrada com aviso em vez de falhar. Quem decide erro contra aviso é o
 ```bash
 pip install -r requirements.txt pytest ruff
 pytest tests -q                       # 167 testes, todos offline
-ruff check --select E9,F scripts tests
+ruff check --select E9,F scripts tests smoke
 ```
 
-O CI roda exatamente isso. **A suíte não cobre o JavaScript do dashboard** — a única
-verificação do `index.html` é abrir a página e olhar. Depois de mexer nele, confira:
-os quatro produtos nas abas, os KPIs com a semana certa, a tabela, o painel de qualidade
-e o console sem erro.
+O CI roda exatamente isso, e mais um job separado com o **teste de fumaça do painel**:
+
+```bash
+pip install pytest playwright && playwright install chromium
+pytest smoke -q                       # 10 testes, precisam de navegador
+```
+
+**`smoke/` fica fora de `tests/` de propósito.** A suíte de `tests/` é offline e roda em
+segundos, e essa propriedade é invariante: quem só vai mexer no parser não precisa de
+Chromium instalado. Sem o navegador, `pytest smoke` **pula** com a receita de instalação
+em vez de falhar.
 
 ---
 
@@ -203,6 +210,22 @@ e o console sem erro.
      de um terceiro que pode cair, mudar o conteúdo ou sumir, e nada no artefato
      registraria isso. Está escrito aqui para a tentação vir com a contraindicação
      junto.
+- **O teste de fumaça não vale por teste visual.** Ele confere que a página sai do
+  "Carregando", que os blocos têm conteúdo, que a frase do artefato chega à tela sem
+  reescrita e que o console fica limpo. Não confere pixel, cor nem posição: um gráfico
+  desenhado no lugar errado passa.
+- **Esperar pelo evento `load` pode ser esperar para sempre.** O `boot()` aguardava o
+  Chart.js com `window.addEventListener('load', ...)`. Quando o `load` já tinha disparado —
+  o que acontece justamente quando o CDN **falha rápido** e os `fetch` dos JSON demoram —, o
+  listener entrava tarde, a promessa nunca resolvia e a página ficava em "Carregando" para
+  sempre. Hoje a espera também olha `document.readyState`. Foi o teste de fumaça, com o CDN
+  bloqueado, que encontrou isso: nenhum teste de Python pegaria.
+- **Handle de elemento guardado antes de um render vira pó.** `renderTabs()` recria os
+  botões; clicar num handle obtido antes do clique anterior dá "Element is not attached to
+  the DOM". No `smoke/`, re-consulte o seletor a cada volta.
+- **Página servida por HTTP, nunca `file://`.** O painel busca os JSON com `fetch`, e o
+  navegador bloqueia `fetch` de origem `file://`. O `conftest.py` do `smoke/` sobe um
+  `http.server` em porta efêmera por isso.
 - **`xlrd` lê o `.xls` da planilha de produtores; `openpyxl` lê o `.xlsx` do PPI.** São
   formatos diferentes e bibliotecas diferentes. Não troque.
 
@@ -234,8 +257,6 @@ e o console sem erro.
   defasagem começa em 04/09/2023 (170 semanas). "Recorde" e "percentil 3" valem dentro
   dessa janela, e o painel e o e-mail dizem isso explicitamente. Estender a série para
   trás depende de PPI anterior a nov/2018, que a ANP não publica.
-- **Sem teste de fumaça do dashboard.** Um headless que carregue a página e confira
-  console limpo mais os elementos principais fecharia o único buraco grande da suíte.
 
 ## Convenções comuns a todos os pipelines
 

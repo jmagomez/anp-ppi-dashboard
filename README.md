@@ -176,6 +176,29 @@ sintaxe em `scripts/` só aparecia às 8h da manhã, na execução agendada.
 | `tests/test_estatistica.py` | cada decisão de método da leitura histórica: empate no percentil, zero como "acima", recorde, teto da meia-vida e série que não reverte |
 | `tests/test_email_semanal.py` | o e-mail imprime a frase pronta do artefato em vez de reescrevê-la, e um produto não vira três itens de destaque |
 
+### Teste de fumaça do painel
+
+A suíte acima cobre o Python. O JavaScript do dashboard é coberto por um segundo
+conjunto, em `smoke/`, que abre a página num Chromium headless:
+
+```bash
+pip install pytest playwright && playwright install chromium
+pytest smoke -q
+```
+
+Ele confere que a página sai do "Carregando", que KPIs, tabela, chips e o cartão de
+leitura histórica têm conteúdo, que trocar de produto, de período e de tema não levanta
+exceção, e que **o console fica limpo** — o defeito mais comum é uma exceção no meio de
+uma função de render, que interrompe o desenho sem aparecer em nenhum seletor.
+
+Dois cenários de degradação entram junto: com o **CDN do Chart.js bloqueado**, a página
+precisa explicar o que aconteceu e continuar mostrando os números; **sem `ppi.json`**,
+precisa dizer qual workflow rodar.
+
+Fica fora de `tests/` de propósito: a suíte de `tests/` é offline e roda em segundos, e
+quem só vai mexer no parser não precisa de Chromium. Sem o navegador instalado,
+`pytest smoke` pula com a receita, em vez de falhar.
+
 O lint usa `ruff check --select E9,F` — só sintaxe, nome indefinido e import morto. Um CI que
 reclama de estilo no primeiro dia é um CI que todos aprendem a ignorar.
 
@@ -234,7 +257,8 @@ scripts/estatistica.py                percentil, z, persistencia, media por jane
 scripts/qualidade.py                  checagens de sanidade e lista unica de alertas
 scripts/tributos.json                 aliquotas ad rem, com vigencia e fonte
 scripts/email_semanal.py              montagem e envio do e-mail
-tests/                                suite de testes (pytest)
+tests/                                suite de testes offline (pytest)
+smoke/                                teste de fumaca do painel (pytest + playwright)
 .github/workflows/atualizar-ppi.yml   coleta diaria e e-mail semanal
 .github/workflows/ci.yml              lint e testes a cada push
 docs/index.html                       dashboard (pagina unica, Chart.js via CDN)

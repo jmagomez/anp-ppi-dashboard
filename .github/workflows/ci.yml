@@ -41,10 +41,39 @@ jobs:
       # So erros reais: sintaxe, nome indefinido, import morto. Um CI que
       # reclama de estilo no primeiro dia e um CI que todos aprendem a ignorar.
       - name: Lint
-        run: ruff check --select E9,F scripts tests
+        run: ruff check --select E9,F scripts tests smoke
 
       # A suite cobre a logica e tambem o contrato dos JSON publicados
       # (tests/test_json_publicado.py), que antes era um python -c colado aqui
       # no YAML -- e cujo dois-pontos dentro da string quebrou o parse.
       - name: Testes
         run: pytest tests -q
+
+  # Job separado, e nao um passo do anterior: ele instala um Chromium (minuto
+  # e meio) e, no cenario principal, depende do CDN do Chart.js. Junto, faria
+  # a suite offline -- que roda em segundos -- herdar lentidao e rede.
+  fumaca:
+    name: Teste de fumaca do painel
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install pytest playwright
+
+      - name: Instalar o Chromium
+        run: python -m playwright install --with-deps chromium
+
+      # O painel e servido por HTTP pelo proprio conftest do smoke/: com
+      # file:// o fetch dos JSON e bloqueado pela politica de origem e a
+      # pagina nunca sai do "Carregando".
+      - name: Teste de fumaca
+        run: pytest smoke -q
