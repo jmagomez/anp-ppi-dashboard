@@ -77,14 +77,18 @@ class Pagina:
     desenho na metade e nao aparece em nenhum seletor.
     """
 
-    def __init__(self, page):
+    def __init__(self, page, ruido_esperado=()):
         self.page = page
+        # Ruido que ESTE cenario produz de proposito (por exemplo, o 404 de um
+        # arquivo que o proprio teste bloqueou). Fica por teste, e nao na lista
+        # global: um 404 de verdade tem de continuar derrubando os demais.
+        self.ruido = (*RUIDO, *ruido_esperado)
         self.erros: list[str] = []
         page.on("pageerror", lambda e: self.erros.append(f"pageerror: {e}"))
         page.on("console", self._console)
 
     def _console(self, msg):
-        if msg.type == "error" and not any(r in msg.text for r in RUIDO):
+        if msg.type == "error" and not any(r in msg.text for r in self.ruido):
             self.erros.append(f"console: {msg.text}")
 
     def texto(self, seletor):
@@ -99,7 +103,7 @@ def abrir(navegador, base_url):
     """Abre o painel e espera ele terminar de montar (ou desistir)."""
     contextos = []
 
-    def _abrir(bloquear_cdn=False, rotas=None):
+    def _abrir(bloquear_cdn=False, rotas=None, ruido_esperado=()):
         ctx = navegador.new_context(viewport={"width": 1400, "height": 1000})
         contextos.append(ctx)
         page = ctx.new_page()
@@ -107,16 +111,28 @@ def abrir(navegador, base_url):
             page.route(CDN, lambda r: r.abort())
         for padrao, acao in (rotas or {}).items():
             page.route(padrao, acao)
-        p = Pagina(page)
+        p = Pagina(page, ruido_esperado)
         page.goto(base_url + "/index.html", wait_until="load")
         # O painel mostra #app no fim do boot; sem dado, mostra a mensagem
         # dentro de #loading. Esperar por "um dos dois" evita tanto o sleep
         # arbitrario quanto o travamento de 30s no cenario sem dado.
-        page.wait_for_function(
-            "() => !document.querySelector('#app').hidden"
-            " || document.querySelector('#loading').innerText.includes('Dados ainda')",
-            timeout=20000,
-        )
+        # Mensagem util no lugar de um timeout cru: se a pagina nao sai do
+        # "Carregando", o que interessa saber e o que ela estava mostrando e o
+        # que o console reclamou -- foi assim que apareceu o boot que esperava
+        # para sempre pelo evento `load` com o CDN bloqueado.
+        try:
+            page.wait_for_function(
+                "() => !document.querySelector('#app').hidden"
+                " || document.querySelector('#loading').innerText.includes('Dados ainda')",
+                timeout=20000,
+            )
+        except Exception as exc:  # noqa: BLE001
+            visivel = page.inner_text("#loading") if page.query_selector("#loading") else "?"
+            raise AssertionError(
+                f"a pagina nao terminou de montar em 20s.\n"
+                f"  #loading mostrava: {visivel.strip()[:120]}\n"
+                f"  console: {p.erros or 'nada'}"
+            ) from exc
         return p
 
     yield _abrir

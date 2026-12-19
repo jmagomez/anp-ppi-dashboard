@@ -95,9 +95,12 @@ class TestInteracao:
         """Cada clique chama a cadeia inteira de render de novo, e e ali que
         aparece o `undefined` de um produto sem defasagem publicada."""
         p = abrir()
-        for aba in p.page.query_selector_all("#tabs button"):
-            aba.click()
-            p.page.wait_for_timeout(120)
+        # Re-consulta a cada volta: renderTabs() recria os botoes, e um handle
+        # guardado antes do clique aponta para um elemento que saiu do DOM.
+        total = len(p.page.query_selector_all("#tabs button"))
+        for i in range(total):
+            p.page.query_selector_all("#tabs button")[i].click()
+            p.page.wait_for_timeout(150)
             assert p.texto("#kpis").strip()
         p.sem_erro()
 
@@ -127,7 +130,10 @@ class TestDegradacao:
     def test_sem_ppi_json_a_pagina_diz_o_que_fazer(self, abrir):
         """Repositorio recem-clonado, antes da primeira execucao do workflow."""
         rotas = {"**/data/ppi.json": lambda r: r.fulfill(status=404, body="")}
-        p = abrir(rotas=rotas)
+        # O 404 e produzido por este teste; o console registra-lo nao e defeito
+        # da pagina. Declarado aqui, e nao na lista global, para um 404 de
+        # verdade continuar derrubando os outros testes.
+        p = abrir(rotas=rotas, ruido_esperado=("404 (Not Found)",))
         texto = p.texto("#loading")
         assert "Dados ainda não gerados" in texto
         assert "Atualizar PPI" in texto
