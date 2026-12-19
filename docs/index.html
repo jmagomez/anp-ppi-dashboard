@@ -944,7 +944,15 @@ async function boot(){
   DEF = await pega('defasagem.json');
   QUAL = await pega('qualidade.json');
 
-  await new Promise(res => { if(window.Chart) return res(); window.addEventListener('load', res, {once:true}); });
+  // Espera o Chart.js, mas nunca para sempre. A versao anterior so ouvia o
+  // evento `load`; quando ele ja tinha disparado -- o que acontece justamente
+  // quando o CDN FALHA rapido e os fetches de dados demoram --, o listener
+  // entrava tarde demais, a promessa nunca resolvia e a pagina ficava em
+  // "Carregando" para sempre. O teste de fumaca pegou isto com o CDN bloqueado.
+  await new Promise(res => {
+    if(window.Chart || document.readyState === 'complete') return res();
+    window.addEventListener('load', res, {once:true});
+  });
 
   $('#b-updated').textContent = new Date(DATA.generated_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
 
