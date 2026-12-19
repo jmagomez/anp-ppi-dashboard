@@ -214,6 +214,15 @@ em vez de falhar.
   "Carregando", que os blocos têm conteúdo, que a frase do artefato chega à tela sem
   reescrita e que o console fica limpo. Não confere pixel, cor nem posição: um gráfico
   desenhado no lugar errado passa.
+- **Esperar pelo evento `load` pode ser esperar para sempre.** O `boot()` aguardava o
+  Chart.js com `window.addEventListener('load', ...)`. Quando o `load` já tinha disparado —
+  o que acontece justamente quando o CDN **falha rápido** e os `fetch` dos JSON demoram —, o
+  listener entrava tarde, a promessa nunca resolvia e a página ficava em "Carregando" para
+  sempre. Hoje a espera também olha `document.readyState`. Foi o teste de fumaça, com o CDN
+  bloqueado, que encontrou isso: nenhum teste de Python pegaria.
+- **Handle de elemento guardado antes de um render vira pó.** `renderTabs()` recria os
+  botões; clicar num handle obtido antes do clique anterior dá "Element is not attached to
+  the DOM". No `smoke/`, re-consulte o seletor a cada volta.
 - **Página servida por HTTP, nunca `file://`.** O painel busca os JSON com `fetch`, e o
   navegador bloqueia `fetch` de origem `file://`. O `conftest.py` do `smoke/` sobe um
   `http.server` em porta efêmera por isso.
