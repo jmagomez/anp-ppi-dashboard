@@ -1,7 +1,7 @@
 {
- "ultima_tentativa": "2026-12-20T23:07:38-03:00",
+ "ultima_tentativa": "2026-12-21T17:11:44-03:00",
  "desde": "2026-12-20",
- "falhas_consecutivas": 1,
+ "falhas_consecutivas": 2,
  "fonte": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arq-ppi/ppi.xlsx",
  "erro": "download falhou em https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arq-ppi/ppi.xlsx apos 5 tentativas: HTTPSConnectionPool(host='www.gov.br', port=443): Max retries exceeded with url: /anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arq-ppi/ppi.xlsx (Caused by "
 }
