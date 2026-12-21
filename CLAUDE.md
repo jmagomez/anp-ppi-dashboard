@@ -242,15 +242,23 @@ em vez de falhar.
 4. Na execução seguinte, confira `qualidade.json → degraus`: `razao_residuo` perto de
    zero é assinatura de alíquota errada; muito acima de 1 significa que o mercado se
    moveu demais e o teste **não conclui nada** — e ele diz isso, em vez de chutar.
+5. **O que fecha a presunção é a fonte, não o degrau.** O QAV é o caso de referência:
+   entre 03/08/2026 e 21/12/2026 a alíquota ficou marcada `presumido`, e o teste de
+   continuidade nunca concluiu nada — no período o preço se moveu **sete vezes mais** que
+   a mudança de alíquota, e o detector disse exatamente isso. A confirmação veio do texto
+   **consolidado** do Decreto 5.059/2004 no Planalto: o art. 1º, § 2º (redação do Decreto
+   12.991/2026) fixa o coeficiente 0,99987 para o QAV de 08/04 **até 31/07/2026** e nenhum
+   ato posterior o alterou — os decretos seguintes de 2026 (13.116, 13.134, 13.159 e
+   13.200) mexem no § 3º, das gasolinas, e o 13.200 exclui expressamente a gasolina de
+   aviação. Vencido o prazo, vale o art. 2º, IV: R$ 12,69 de PIS/Pasep + R$ 58,51 de
+   Cofins por m³ = **R$ 0,0712/l**, exatamente o valor que estava presumido. Lição de
+   método: o texto consolidado no Planalto mostra o que **continua** valendo; notícia de
+   prorrogação mostra o que valia no dia da notícia.
 
 ---
 
 ## Em aberto
 
-- **QAV desde 03/08/2026 usa alíquota presumida.** A desoneração dos Decretos 12.924 e
-  12.991/2026 venceu em 31/07/2026 e não foi localizada prorrogação. O valor voltou ao
-  estatutário do Decreto 5.059/2004 (R$ 0,0712/l). O teste de continuidade segue
-  inconclusivo. Confirmar em fonte oficial e remover a marca `presumido`.
 - **A conferência cobre 15 pontos de uma edição só** (13/2026) e não inclui QAV. É teste
   de regressão contra um instante conhecido, não validação da semana corrente.
 - **Percentil e sequência são da série, não da história do setor.** A série de
