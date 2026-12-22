@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-20T12:54:15-03:00",
+ "generated_at": "2026-12-22T00:42:58-03:00",
  "comparado_com": "2026-12-14T21:17:58-03:00",
  "limiares": {
   "variacao_aviso_pct": 20.0,
@@ -10,37 +10,16 @@
  },
  "resumo": {
   "erro": 0,
-  "aviso": 3,
-  "info": 2
+  "aviso": 1,
+  "info": 1
  },
  "alertas": [
-  {
-   "nivel": "aviso",
-   "codigo": "fonte_indisponivel",
-   "produto": null,
-   "label": null,
-   "texto": "Nao foi possivel baixar o arquivo da ANP em 2 dias seguido(s), desde 20/12/2026. O painel segue mostrando a ultima coleta bem sucedida (semana ate 11/12/2026). Ultimo erro: download falhou em https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arq-ppi/ppi.xlsx apos 5 tentativas: HTTPSConnectionPool(host='www.gov.br', port=443): Max retries exceeded with url: /anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/arq-ppi/ppi.xlsx (Caused by . Enquanto isto durar, nenhum numero desta pagina e novo."
-  },
   {
    "codigo": "cobertura_a_vencer",
    "produto": "diesel",
    "label": "Diesel A S10",
    "nivel": "aviso",
-   "texto": "Diesel A S10: a aliquota vigente expira em 2026-12-31, daqui a 11 dia(s). Confirme se houve prorrogacao antes que as semanas comecem a sair da serie."
-  },
-  {
-   "nivel": "aviso",
-   "codigo": "aliquota_presumida",
-   "produto": "qav",
-   "label": "QAV",
-   "texto": "QAV: a aliquota vigente desde 03/08/2026 e presumida, nao confirmada em fonte oficial. O teste de continuidade e inconclusivo: o preco se moveu 7 vezes mais que a mudanca de aliquota no periodo, entao ele nao confirma nem desmente a presuncao."
-  },
-  {
-   "nivel": "info",
-   "codigo": "sem_semana_nova",
-   "produto": null,
-   "label": null,
-   "texto": "A ANP nao publicou semana nova desde 11/12/2026 (todos os produtos). O painel segue mostrando a ultima semana disponivel."
+   "texto": "Diesel A S10: a aliquota vigente expira em 2026-12-31, daqui a 9 dia(s). Confirme se houve prorrogacao antes que as semanas comecem a sair da serie."
   },
   {
    "codigo": "cobertura_buraco",
@@ -91,8 +70,7 @@
    "razao_residuo": 7.162,
    "semanas_antes": 6,
    "semanas_depois": 6,
-   "presumida": true
+   "presumida": false
   }
- ],
- "coleta_falhou_em": "2026-12-21T17:11:44-03:00"
+ ]
 }
