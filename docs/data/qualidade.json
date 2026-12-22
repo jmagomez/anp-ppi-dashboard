@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-22T00:42:58-03:00",
- "comparado_com": "2026-12-14T21:17:58-03:00",
+ "generated_at": "2026-12-22T12:00:06-03:00",
+ "comparado_com": "2026-12-22T00:42:44-03:00",
  "limiares": {
   "variacao_aviso_pct": 20.0,
   "variacao_erro_pct": 60.0,
@@ -11,7 +11,7 @@
  "resumo": {
   "erro": 0,
   "aviso": 1,
-  "info": 1
+  "info": 2
  },
  "alertas": [
   {
@@ -20,6 +20,13 @@
    "label": "Diesel A S10",
    "nivel": "aviso",
    "texto": "Diesel A S10: a aliquota vigente expira em 2026-12-31, daqui a 9 dia(s). Confirme se houve prorrogacao antes que as semanas comecem a sair da serie."
+  },
+  {
+   "nivel": "info",
+   "codigo": "sem_semana_nova",
+   "produto": null,
+   "label": null,
+   "texto": "A ANP nao publicou semana nova desde 18/12/2026 (todos os produtos). O painel segue mostrando a ultima semana disponivel."
   },
   {
    "codigo": "cobertura_buraco",
