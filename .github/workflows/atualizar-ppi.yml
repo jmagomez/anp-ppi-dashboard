@@ -62,6 +62,14 @@ jobs:
       # congelaria no estado do segundo dia -- avisando menos justamente
       # quando a situacao piorou. Se nada foi escrito, o diff e vazio e o
       # passo nao faz nada.
+      #
+      # A MENSAGEM do commit olha o STATUS de docs/data/coleta.json, nao so se
+      # ele aparece no diff -- coleta.json e removido (nao criado) quando a
+      # origem volta a responder (coleta.registrar_sucesso), e um grep que so
+      # pergunta "esta no diff?" rotulava a recuperacao como nova falha. Visto
+      # em producao em 22/12/2026: commit com ppi.json/meta.json/ppi_long.csv
+      # novos e coleta.json REMOVIDO saiu como "registra falha de coleta da
+      # ANP", o oposto do que o commit continha.
       - name: Publicar dados atualizados
         if: always()
         run: |
@@ -71,8 +79,13 @@ jobs:
           if git diff --staged --quiet; then
             echo 'Nenhuma mudanca nos dados.'
           else
-            if git diff --staged --name-only | grep -qx 'docs/data/coleta.json'; then
+            status_coleta="$(git diff --staged --name-status -- docs/data/coleta.json | cut -f1)"
+            if [ "$status_coleta" = "A" ] || [ "$status_coleta" = "M" ]; then
               msg="chore(dados): registra falha de coleta da ANP ($(TZ=America/Sao_Paulo date +%Y-%m-%d))"
+            elif [ "$status_coleta" = "D" ] && git diff --staged --name-only | grep -qx 'docs/data/ppi.json'; then
+              msg="chore(dados): coleta da ANP se recupera, PPI atualizado ($(TZ=America/Sao_Paulo date +%Y-%m-%d))"
+            elif [ "$status_coleta" = "D" ]; then
+              msg="chore(dados): coleta da ANP se recupera ($(TZ=America/Sao_Paulo date +%Y-%m-%d))"
             else
               msg="chore(dados): atualiza PPI da ANP ($(TZ=America/Sao_Paulo date +%Y-%m-%d))"
             fi
