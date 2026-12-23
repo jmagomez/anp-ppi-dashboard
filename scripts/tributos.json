@@ -29,19 +29,55 @@
     "Semanas anteriores a inicio_serie ficam sem defasagem publicada, em vez de",
     "receberem um numero calculado sobre base tributaria desconhecida. O mesmo",
     "vale para semanas fora de qualquer faixa: deducao() devolve None e a semana",
-    "e descartada, em vez de entrar com tributo zero por omissao."
+    "e descartada, em vez de entrar com tributo zero por omissao.",
+    "",
+    "'verificado_em' diz quando a legislacao de cada produto foi conferida pela",
+    "ultima vez no Planalto. Faixa aberta ('ate': null) nao vence, entao nada",
+    "avisava quando um decreto novo a tornava falsa: foi assim que a gasolina",
+    "passou de setembro a dezembro de 2026 com a aliquota errada. Passado o prazo",
+    "de RECONFERIR_DIAS, o pipeline pede nova conferencia. Atualize a data so",
+    "depois de abrir o texto consolidado dos Decretos 5.059 e 5.060/2004."
   ],
+  "verificado_em": {
+    "gasolina": "2026-12-23",
+    "diesel": "2026-12-23",
+    "qav": "2026-12-23",
+    "glp": "2026-12-23"
+  },
   "inicio_serie": "2023-09-04",
   "faixas": [
     {
       "produto": "gasolina",
       "de": "2023-09-04",
-      "ate": null,
+      "ate": "2026-09-06",
       "pis": 0.1411,
       "cofins": 0.6514,
       "cide": 0.1,
       "fonte": "ANP, Sintese Semanal de Precos, nota (9)",
-      "conferido": "4 semanas de 2026 (ed. 13/2026): tributo implicito entre 0,8907 e 0,8958"
+      "conferido": "4 semanas de 2026 (ed. 13/2026): tributo implicito entre 0,8907 e 0,8958",
+      "_obs": "Termina em 06/09/2026 porque a reducao do Decreto 13.116/2026 comecou em 10/09, uma quinta-feira: a semana de 07/09 a 11/09 e mista e fica de fora da serie."
+    },
+    {
+      "produto": "gasolina",
+      "de": "2026-09-14",
+      "ate": "2026-10-09",
+      "pis": 0.02849,
+      "cofins": 0.13151,
+      "cide": 0.1,
+      "fonte": "Decreto 5.059/2004, art. 1o, par. 3o, I, e art. 2o, par. 2o (red. Decretos 13.116 e 13.134/2026): PIS R$ 28,49/m3 e Cofins R$ 131,51/m3 de 10/09 a 09/10/2026; CIDE R$ 100,00/m3, Decreto 5.060/2004, art. 1o, I",
+      "conferido": "23/12/2026, texto no Planalto dos Decretos 5.059/2004, 13.116/2026 e 13.134/2026",
+      "_obs": "Comeca em 14/09/2026, primeira segunda-feira inteiramente sob o regime. O Decreto 13.116 so reduziu PIS e Cofins; a CIDE so foi zerada em 10/10, pelo Decreto 13.134."
+    },
+    {
+      "produto": "gasolina",
+      "de": "2026-10-12",
+      "ate": "2026-12-31",
+      "pis": 0,
+      "cofins": 0,
+      "cide": 0,
+      "fonte": "Decreto 5.059/2004, art. 1o, par. 3o, II, e Decreto 5.060/2004, art. 1o-A: PIS/Cofins e CIDE zerados de 10/10 a 31/12/2026 (Decretos 13.134, 13.159 e 13.200/2026)",
+      "conferido": "23/12/2026, texto no Planalto dos Decretos 5.059/2004, 13.134/2026 e 13.200/2026",
+      "_obs": "10/10/2026 foi um sabado, entao nao ha semana mista. Esta faixa foi incluida com dois meses de atraso: ate 23/12/2026 a gasolina seguia com R$ 0,8925/l deduzidos de um preco que ja nao os continha, e a defasagem saiu exagerada nesse valor."
     },
     {
       "produto": "diesel",
