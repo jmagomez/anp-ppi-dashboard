@@ -273,7 +273,7 @@ em vez de falhar.
 
 ## Subvenção e amostra da ANP
 
-- `scripts/subvencoes.json` guarda a subvenção do diesel por período. As portarias valem
+- `scripts/subvencoes.json` guarda a subvenção do diesel e da gasolina por período. As portarias valem
   30 dias: quando sair a prorrogação, estenda o `ate` e atualize `verificado_em`. Sem isso
   a série com subvenção para, e a outra continua.
 - **A planilha de produtores traz semanas em que a média Brasil não fecha com as regiões**

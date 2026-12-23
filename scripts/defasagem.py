@@ -172,7 +172,7 @@ def carregar_subvencoes(path: Path | None = None) -> dict:
         })
     for v in faixas.values():
         v.sort(key=lambda x: x["de"])
-    return {"faixas": faixas, "verificado_em": cfg["verificado_em"]}
+    return {"faixas": faixas, "inicio": cfg["inicio"], "verificado_em": cfg["verificado_em"]}
 
 
 def subvencao(subv: dict, produto: str, semana_iso: str):
@@ -184,9 +184,10 @@ def subvencao(subv: dict, produto: str, semana_iso: str):
     faixas = subv["faixas"].get(produto)
     if not faixas:
         return None
-    # A semana em que o programa comeca no meio e mista, e nao "sem subvencao".
-    inicio = date.fromisoformat(faixas[0]["de"]).toordinal() - 7
-    if date.fromisoformat(semana_iso).toordinal() < inicio:
+    # Zero so se a semana INTEIRA e anterior ao programa. A semana em que ele
+    # comeca no meio e mista, e deducao() devolve None para ela.
+    domingo = date.fromisoformat(semana_iso).toordinal() + 6
+    if domingo < date.fromisoformat(subv["inicio"][produto]).toordinal():
         return 0.0
     return deducao(subv, produto, semana_iso)
 
@@ -195,7 +196,8 @@ def alertas_subvencao(data: dict, subv: dict, hoje: date) -> list:
     """Avisa antes de a ultima faixa de subvencao vencer, e quando ja venceu."""
     avisos = []
     for key, faixas in subv["faixas"].items():
-        if key not in data:
+        # ate None = programa encerrado por ato: nao ha o que vencer.
+        if key not in data or faixas[-1]["ate"] is None:
             continue
         rotulo, ate = data[key]["label"], faixas[-1]["ate"]
         faltam = (date.fromisoformat(ate) - hoje).days
