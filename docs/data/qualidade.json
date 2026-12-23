@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T09:44:56-03:00",
+ "generated_at": "2026-12-23T17:52:22-03:00",
  "comparado_com": "2026-12-22T00:42:44-03:00",
  "limiares": {
   "variacao_aviso_pct": 20.0,
@@ -10,8 +10,8 @@
  },
  "resumo": {
   "erro": 0,
-  "aviso": 1,
-  "info": 2
+  "aviso": 2,
+  "info": 3
  },
  "alertas": [
   {
@@ -22,11 +22,25 @@
    "texto": "Diesel A S10: a aliquota vigente expira em 2026-12-31, daqui a 8 dia(s). Confirme se houve prorrogacao antes que as semanas comecem a sair da serie."
   },
   {
+   "codigo": "cobertura_a_vencer",
+   "produto": "gasolina",
+   "label": "Gasolina A",
+   "nivel": "aviso",
+   "texto": "Gasolina A: a aliquota vigente expira em 2026-12-31, daqui a 8 dia(s). Confirme se houve prorrogacao antes que as semanas comecem a sair da serie."
+  },
+  {
    "nivel": "info",
    "codigo": "sem_semana_nova",
    "produto": null,
    "label": null,
    "texto": "A ANP nao publicou semana nova desde 18/12/2026 (todos os produtos). O painel segue mostrando a ultima semana disponivel."
+  },
+  {
+   "codigo": "cobertura_buraco",
+   "produto": "gasolina",
+   "label": "Gasolina A",
+   "nivel": "info",
+   "texto": "Gasolina A: 1 semana(s) no meio da serie ficam de fora por nao haver aliquota unica no periodo (2026-09-07 a 2026-09-07) -- exclusao deliberada, nao falta de dado."
   },
   {
    "codigo": "cobertura_buraco",
@@ -37,6 +51,34 @@
   }
  ],
  "degraus": [
+  {
+   "produto": "gasolina",
+   "label": "Gasolina A",
+   "corte": "2026-09-14",
+   "taxa_antes": 0.8925,
+   "taxa_depois": 0.26,
+   "mudanca_taxa": -0.6325,
+   "salto_defasagem": 0.058736,
+   "residuo": 0.573764,
+   "razao_residuo": 0.907,
+   "semanas_antes": 6,
+   "semanas_depois": 6,
+   "presumida": false
+  },
+  {
+   "produto": "gasolina",
+   "label": "Gasolina A",
+   "corte": "2026-10-12",
+   "taxa_antes": 0.26,
+   "taxa_depois": 0,
+   "mudanca_taxa": -0.26,
+   "salto_defasagem": -0.095299,
+   "residuo": 0.355299,
+   "razao_residuo": 1.367,
+   "semanas_antes": 6,
+   "semanas_depois": 6,
+   "presumida": false
+  },
   {
    "produto": "diesel",
    "label": "Diesel A S10",
