@@ -298,6 +298,8 @@ footer div{margin-bottom:6px}
 // que aparece na tela e corrigido.
 const ACENTO = {Paranagua:'Paranaguá', Tramandai:'Tramandaí'};
 const terminal = nome => ACENTO[nome] || nome;
+// Fora de --up/--down: a linha passa por cima das barras de defasagem.
+const COR_SUBV = '#8B5CF6';
 const PALETTE = {gasolina:'#F2B441', diesel:'#4FA8F5', qav:'#A98BF0', glp:'#35C48F'};
 const RANGE_MONTHS = {'3m':3,'6m':6,'1a':12,'3a':36,'5a':60};
 
@@ -702,7 +704,7 @@ function renderDefasagem(){
   const temAtipica = weeks.some(atipica);
   const temSubv = weeks.some(w => w.subvencao > 0);
   if(temSubv) $('#def-hint').textContent +=
-    ' A linha verde soma a subvenção federal que quem vende recebe à parte.';
+    ' A linha violeta soma a subvenção federal que quem vende recebe à parte.';
   if(temAtipica) $('#def-hint').textContent +=
     ' Pontos soltos: semanas em que a média nacional da ANP saiu incompleta (ver a metodologia).';
 
@@ -717,8 +719,8 @@ function renderDefasagem(){
        borderWidth:2.2, pointRadius:0, pointHoverRadius:4, tension:.25, spanGaps:false},
       ...(temSubv ? [{label:'Realização + subvenção',
        data:weeks.map(w=>w.subvencao>0 ? w.real_sub : null),
-       borderColor:PALETTE.glp, backgroundColor:PALETTE.glp,
-       borderWidth:2.2, pointRadius:0, pointHoverRadius:4, tension:.25, spanGaps:false}] : []),
+       borderColor:COR_SUBV, backgroundColor:COR_SUBV,
+       borderWidth:2.6, pointRadius:0, pointHoverRadius:4, tension:.25, spanGaps:false}] : []),
       ...(temAtipica ? [{label:'Média da ANP incompleta', data:weeks.map(w=>atipica(w)?w.real:null),
        borderColor:cssVar('--dim'), backgroundColor:'transparent', showLine:false, pointStyle:'circle',
        borderWidth:1.2, pointRadius:2.6, pointHoverRadius:4}] : [])
@@ -754,7 +756,7 @@ function renderDefasagem(){
       borderRadius:2, barPercentage:1, categoryPercentage:1, maxBarThickness:14, order:2
     }, ...(temSubv ? [{
       type:'line', label:'com subvenção', data:weeks.map(w=>w.subvencao>0 ? w.gap_sub_pct : null),
-      borderColor:PALETTE.glp, backgroundColor:PALETTE.glp, borderWidth:2,
+      borderColor:COR_SUBV, backgroundColor:COR_SUBV, borderWidth:2.6,
       pointRadius:0, pointHoverRadius:4, tension:.25, spanGaps:false, order:1
     }] : [])]},
     options:{
@@ -940,7 +942,7 @@ function renderMetodologia(){
     `conferido; semanas anteriores ficam de fora em vez de receberem um número calculado sobre base incerta. ` +
     `O preço de realização é a média ponderada de todos os produtores e importadores do país, não apenas da Petrobras.<br><br>` +
     `<b>Diesel com subvenção.</b> A União paga a produtores e importadores, por meio da ANP, um valor por litro que ` +
-    `eles são obrigados a descontar do preço de venda. O preço de realização já vem com o desconto; a linha verde soma ` +
+    `eles são obrigados a descontar do preço de venda. O preço de realização já vem com o desconto; a linha violeta soma ` +
     `o valor de volta e mostra a receita por litro de quem vende. Valores por período, com o ato de cada um, em ` +
     `<code>scripts/subvencoes.json</code>. Entra só a parcela comum a produtores e importadores: os adicionais exclusivos ` +
     `do importador ficam de fora, porque a ANP não separa o preço do produto importado. A série é, portanto, um piso. ` +
