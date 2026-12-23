@@ -76,7 +76,31 @@ AVISO_VIGENCIA_DIAS = 45
 # os decretos de combustiveis sairam a cada 30 dias, em media; 35 pega o proximo
 # sem pedir conferencia toda semana.
 RECONFERIR_DIAS = 35
+
+# --- semanas em que a "media Brasil" da ANP nao representa o Brasil ---------
+#
+# Entre marco e agosto de 2026 a media nacional do diesel oscilou entre R$ 3,80
+# e R$ 5,40 de uma semana para a outra, e a da gasolina fez o mesmo. Nao foi
+# preco nem subvencao (a gasolina saltou em 04/05, antes de ter subvencao). Na
+# semana de 20/07, Centro-Oeste, Sul e Sudeste estavam entre 3,75 e 3,93, o
+# Nordeste em 5,55, e a media ponderada saiu 5,32: so fecha se o volume vendido
+# a preco de Petrobras quase nao entrou na ponderacao. A propria planilha avisa
+# que o dado e preliminar e sujeito a reprocessamento.
+#
+# Regra: a media nacional fica mais de 20% acima da regiao mais barata, na
+# semana ou nas duas vizinhas de cada lado. De set/2023 a fev/2026 isso nunca
+# aconteceu com diesel nem gasolina. As vizinhas entram porque em 30/03 as cinco
+# regioes subiram juntas e a comparacao dentro da semana nao acusaria nada.
+#
+# So diesel e gasolina: no QAV e no GLP o preco regional varia por motivo real.
+AMOSTRA_PRODUTOS = ("gasolina", "diesel")
+AMOSTRA_LIMITE = 1.20
+AMOSTRA_VIZINHAS = 2
+
+# As portarias da subvencao valem 30 dias; avisar com 15 da tempo de conferir.
+AVISO_SUBVENCAO_DIAS = 15
 COL_PRODUTO, COL_INI, COL_FIM, COL_BRASIL = 0, 1, 2, 8
+COLS_REGIAO = range(3, 8)   # Norte, Nordeste, Centro-Oeste, Sul, Sudeste
 
 # chave do PPI -> (regex do produto na planilha de produtores, fator de unidade)
 MATCH = {
@@ -133,6 +157,90 @@ def carregar_tributos(path: Path | None = None) -> dict:
         v.sort(key=lambda x: x["de"])
     return {"inicio_serie": cfg["inicio_serie"], "faixas": faixas,
             "verificado_em": cfg.get("verificado_em", {})}
+
+
+def carregar_subvencoes(path: Path | None = None) -> dict:
+    """Subvencao por produto, no mesmo formato de carregar_tributos()."""
+    path = path or Path(__file__).resolve().parent / "subvencoes.json"
+    with open(path, encoding="utf-8") as fh:
+        cfg = json.load(fh)
+    faixas = {}
+    for f in cfg["faixas"]:
+        faixas.setdefault(f["produto"], []).append({
+            "de": f["de"], "ate": f["ate"], "total": round(float(f["valor"]), 6),
+            "fonte": f["fonte"],
+        })
+    for v in faixas.values():
+        v.sort(key=lambda x: x["de"])
+    return {"faixas": faixas, "verificado_em": cfg["verificado_em"]}
+
+
+def subvencao(subv: dict, produto: str, semana_iso: str):
+    """Subvencao da semana: valor, 0 antes da primeira, None se nao ha valor unico.
+
+    O zero so vale ANTES do inicio do programa. Depois da ultima faixa devolve
+    None: "nao sei se foi prorrogada" nao e "acabou".
+    """
+    faixas = subv["faixas"].get(produto)
+    if not faixas:
+        return None
+    # A semana em que o programa comeca no meio e mista, e nao "sem subvencao".
+    inicio = date.fromisoformat(faixas[0]["de"]).toordinal() - 7
+    if date.fromisoformat(semana_iso).toordinal() < inicio:
+        return 0.0
+    return deducao(subv, produto, semana_iso)
+
+
+def alertas_subvencao(data: dict, subv: dict, hoje: date) -> list:
+    """Avisa antes de a ultima faixa de subvencao vencer, e quando ja venceu."""
+    avisos = []
+    for key, faixas in subv["faixas"].items():
+        if key not in data:
+            continue
+        rotulo, ate = data[key]["label"], faixas[-1]["ate"]
+        faltam = (date.fromisoformat(ate) - hoje).days
+        if faltam > AVISO_SUBVENCAO_DIAS:
+            continue
+        quando = f"vence em {ate}" if faltam >= 0 else f"venceu em {ate}"
+        avisos.append({
+            "codigo": "subvencao_a_vencer", "produto": key, "label": rotulo, "nivel": "aviso",
+            "texto": (f"{rotulo}: a subvencao registrada {quando}. Sem prorrogacao em "
+                      f"scripts/subvencoes.json, a serie com subvencao para nessa data; "
+                      f"a serie sem ela continua."),
+        })
+    return avisos
+
+
+def alertas_amostra(data: dict) -> list:
+    """Diz quando a ultima semana saiu de uma media nacional que nao fecha."""
+    avisos = []
+    for key, p in data.items():
+        if p["weeks"] and p["weeks"][-1].get("amostra_atipica"):
+            avisos.append({
+                "codigo": "amostra_atipica", "produto": key, "label": p["label"],
+                "nivel": "aviso",
+                "texto": (f"{p['label']}: na semana encerrada em {p['weeks'][-1]['end']} a media "
+                          f"nacional da ANP esta mais de {AMOSTRA_LIMITE - 1:.0%} acima da regiao "
+                          f"mais barata, sinal de volume incompleto. Nao leia a defasagem dessa "
+                          f"semana como preco."),
+            })
+    return avisos
+
+
+def semanas_atipicas(brasil: dict, regioes: dict) -> set:
+    """Semanas em que a media nacional nao e compativel com as regioes."""
+    ordem = sorted(brasil)
+    fora = set()
+    for i, chave in enumerate(ordem):
+        # Vizinhanca por DATA, nao por posicao: numa serie com semana faltando,
+        # a linha ao lado pode ser de meses antes.
+        dia = date.fromisoformat(chave).toordinal()
+        viz = [c for c in ordem[max(0, i - AMOSTRA_VIZINHAS): i + AMOSTRA_VIZINHAS + 1]
+               if abs(date.fromisoformat(c).toordinal() - dia) <= 7 * AMOSTRA_VIZINHAS]
+        baratas = [min(regioes[c]) for c in viz if regioes.get(c)]
+        if baratas and brasil[chave] > AMOSTRA_LIMITE * min(baratas):
+            fora.add(chave)
+    return fora
 
 
 def checar_links() -> dict:
@@ -276,6 +384,7 @@ def parse_ppidp(blob: bytes) -> tuple[dict, dict]:
 
     produtos: dict[str, dict[str, float]] = {}
     rotulos: dict[str, str] = {}
+    regioes: dict[str, dict[str, list]] = {}
 
     for r in range(9, ws.nrows):
         raw = ws.cell_value(r, COL_PRODUTO)
@@ -290,9 +399,12 @@ def parse_ppidp(blob: bytes) -> tuple[dict, dict]:
         if val is None:
             continue
         produtos.setdefault(key, {})[semana_chave(fim)] = val
+        # "***" e regiao sem comercializacao: as_number devolve None e ela sai.
+        por_regiao = [as_number(ws.cell_value(r, c)) for c in COLS_REGIAO if c < ws.ncols]
+        regioes.setdefault(key, {})[semana_chave(fim)] = [v for v in por_regiao if v]
         rotulos.setdefault(key, label)
 
-    return ({"series": produtos, "rotulos": rotulos},
+    return ({"series": produtos, "rotulos": rotulos, "regioes": regioes},
             {"linhas": ws.nrows, "produtos_encontrados": sorted(rotulos.values())})
 
 
@@ -302,7 +414,8 @@ def escolher(produtos: dict, pattern: str) -> str | None:
     return sorted(hits, key=len)[0] if hits else None
 
 
-def build(products: dict, raw: dict, trib: dict) -> tuple[dict, dict]:
+def build(products: dict, raw: dict, trib: dict,
+          subv: dict | None = None) -> tuple[dict, dict]:
     series, rotulos = raw["series"], raw["rotulos"]
     out, checks = {}, {}
     inicio = trib["inicio_serie"]
@@ -317,6 +430,8 @@ def build(products: dict, raw: dict, trib: dict) -> tuple[dict, dict]:
             continue
 
         real = series[pkey]
+        atipicas = (semanas_atipicas(real, raw.get("regioes", {}).get(pkey, {}))
+                    if key in AMOSTRA_PRODUTOS else set())
         weeks, sem_cobertura, sem_faixa = [], 0, []
 
         for w in ppi["weeks"]:
@@ -341,7 +456,7 @@ def build(products: dict, raw: dict, trib: dict) -> tuple[dict, dict]:
                 continue
 
             r = (bruto - ded) * fator
-            weeks.append({
+            semana = {
                 "end": w["end"],
                 "label": w["label"],
                 "ppi": round(ppi_med, 6),
@@ -349,7 +464,21 @@ def build(products: dict, raw: dict, trib: dict) -> tuple[dict, dict]:
                 "bruto": round(bruto * fator, 6),
                 "gap": round(r - ppi_med, 6),
                 "gap_pct": round((r / ppi_med - 1) * 100, 4) if ppi_med else None,
-            })
+            }
+            if chave in atipicas:
+                semana["amostra_atipica"] = True
+            elif subv and key in subv["faixas"]:
+                # So em semana de amostra integra: somar subvencao a uma media
+                # sem a Petrobras daria uma receita que ninguem recebeu.
+                sv = subvencao(subv, key, chave)
+                if sv is not None:
+                    rs = r + sv * fator
+                    semana["subvencao"] = round(sv * fator, 6)
+                    semana["real_sub"] = round(rs, 6)
+                    semana["gap_sub"] = round(rs - ppi_med, 6)
+                    semana["gap_sub_pct"] = (round((rs / ppi_med - 1) * 100, 4)
+                                             if ppi_med else None)
+            weeks.append(semana)
 
         weeks.sort(key=lambda x: x["end"])
         if not weeks:
@@ -390,6 +519,7 @@ def build(products: dict, raw: dict, trib: dict) -> tuple[dict, dict]:
             "semanas": len(weeks),
             "semanas_sem_cobertura": sem_cobertura,
             "semanas_sem_faixa": len(sem_faixa),
+            "semanas_amostra_atipica": sum(1 for w in weeks if w.get("amostra_atipica")),
             "cobertura": cobertura,
             "ultima": last["end"],
             "ppi": last["ppi"],
@@ -516,12 +646,16 @@ def write_outputs(data: dict, trib: dict, out_dir: Path, resumo: dict | None = N
     escrever_json(out_dir / "defasagem.json", payload)
 
     rows = [("produto", "unidade", "semana_fim", "ppi", "realizacao",
-             "defasagem_abs", "defasagem_pct")]
+             "defasagem_abs", "defasagem_pct", "subvencao",
+             "defasagem_com_subvencao_pct", "amostra")]
     for p in data.values():
         for w in p["weeks"]:
             rows.append((p["label"], p["unit"], w["end"],
                          f"{w['ppi']:.6f}", f"{w['real']:.6f}", f"{w['gap']:.6f}",
-                         "" if w["gap_pct"] is None else f"{w['gap_pct']:.4f}"))
+                         "" if w["gap_pct"] is None else f"{w['gap_pct']:.4f}",
+                         "" if w.get("subvencao") is None else f"{w['subvencao']:.6f}",
+                         "" if w.get("gap_sub_pct") is None else f"{w['gap_sub_pct']:.4f}",
+                         "atipica" if w.get("amostra_atipica") else "ok"))
     escrever_csv(out_dir / "defasagem.csv", rows)
 
 
@@ -536,6 +670,7 @@ def run(products: dict, out_dir: Path) -> list:
     alertas = []
     try:
         trib = carregar_tributos()
+        subv = carregar_subvencoes()
         print(f"[ppidp] baixando {PPIDP_URL}")
         blob = baixar(PPIDP_URL)
         print(f"[ppidp] {len(blob):,} bytes")
@@ -543,7 +678,7 @@ def run(products: dict, out_dir: Path) -> list:
         raw, extracao = parse_ppidp(blob)
         diag.update(extracao)
 
-        data, checks = build(products, raw, trib)
+        data, checks = build(products, raw, trib, subv)
         val = validar(data, raw, trib)
         resumo = resumo_validacao(val)
 
@@ -556,7 +691,9 @@ def run(products: dict, out_dir: Path) -> list:
         diag["validacao_sintese"] = val
         diag["links"] = checar_links()
 
-        alertas = alertas_cobertura(data, trib, hoje_br())
+        alertas = (alertas_cobertura(data, trib, hoje_br())
+                   + alertas_subvencao(data, subv, hoje_br())
+                   + alertas_amostra(data))
         for a in alertas:
             print(f"[ppidp] {a['nivel'].upper()}: {a['texto']}")
 

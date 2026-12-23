@@ -57,8 +57,15 @@ PERCENTIL_EXTREMO = 5.0
 
 
 def _validos(semanas, campo="gap_pct"):
-    """So as semanas com valor. Semana sem par nas duas fontes nao e zero."""
-    return [w for w in semanas if w.get(campo) is not None]
+    """So as semanas com valor e com amostra integra.
+
+    Semana sem par nas duas fontes nao e zero. E semana em que a media nacional
+    da ANP saiu incompleta (ver AMOSTRA_LIMITE em defasagem.py) nao e
+    observacao: contada, ela punha o diesel "acima da paridade" em junho de 2026
+    e quebrava em pedacos uma sequencia que nunca foi interrompida.
+    """
+    return [w for w in semanas
+            if w.get(campo) is not None and not w.get("amostra_atipica")]
 
 
 def percentil(valores, alvo) -> float | None:
