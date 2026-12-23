@@ -46,7 +46,7 @@ import requests
 
 import estatistica
 from comum import (
-    HEADERS, agora_br, as_number, escrever_csv, escrever_json, hoje_br, norm,
+    HEADERS, agora_br, as_number, escrever_csv, escrever_json, fmt_data, hoje_br, norm,
     semana_chave, baixar,
 )
 
@@ -201,12 +201,12 @@ def alertas_subvencao(data: dict, subv: dict, hoje: date) -> list:
         faltam = (date.fromisoformat(ate) - hoje).days
         if faltam > AVISO_SUBVENCAO_DIAS:
             continue
-        quando = f"vence em {ate}" if faltam >= 0 else f"venceu em {ate}"
+        quando = f"vence em {fmt_data(ate)}" if faltam >= 0 else f"venceu em {fmt_data(ate)}"
         avisos.append({
             "codigo": "subvencao_a_vencer", "produto": key, "label": rotulo, "nivel": "aviso",
-            "texto": (f"{rotulo}: a subvencao registrada {quando}. Sem prorrogacao em "
-                      f"scripts/subvencoes.json, a serie com subvencao para nessa data; "
-                      f"a serie sem ela continua."),
+            "texto": (f"{rotulo}: a subvenção registrada {quando}. Sem prorrogação em "
+                      f"scripts/subvencoes.json, a série com subvenção para nessa data; "
+                      f"a série sem ela continua."),
         })
     return avisos
 
@@ -219,10 +219,10 @@ def alertas_amostra(data: dict) -> list:
             avisos.append({
                 "codigo": "amostra_atipica", "produto": key, "label": p["label"],
                 "nivel": "aviso",
-                "texto": (f"{p['label']}: na semana encerrada em {p['weeks'][-1]['end']} a media "
-                          f"nacional da ANP esta mais de {AMOSTRA_LIMITE - 1:.0%} acima da regiao "
-                          f"mais barata, sinal de volume incompleto. Nao leia a defasagem dessa "
-                          f"semana como preco."),
+                "texto": (f"{p['label']}: na semana encerrada em {fmt_data(p['weeks'][-1]['end'])} a média "
+                          f"nacional da ANP está mais de {AMOSTRA_LIMITE - 1:.0%} acima da região "
+                          f"mais barata, sinal de volume incompleto. Não leia a defasagem dessa "
+                          f"semana como preço."),
             })
     return avisos
 
@@ -298,10 +298,10 @@ def alertas_cobertura(data: dict, trib: dict, hoje: date) -> list:
         if n_rec:
             avisos.append({
                 "codigo": "cobertura_parada", "produto": key, "label": rotulo, "nivel": "erro",
-                "texto": (f"{rotulo}: {n_rec} semana(s) com dado da ANP nao entraram na "
-                          f"serie por falta de aliquota em tributos.json "
-                          f"({cob['recente_de']} a {cob['recente_ate']}). A defasagem "
-                          f"parou em {p['weeks'][-1]['end']} e so volta a andar quando "
+                "texto": (f"{rotulo}: {n_rec} semana(s) com dado da ANP não entraram na "
+                          f"série por falta de alíquota em tributos.json "
+                          f"({fmt_data(cob['recente_de'])} a {fmt_data(cob['recente_ate'])}). A defasagem "
+                          f"parou em {fmt_data(p['weeks'][-1]['end'])} e só volta a andar quando "
                           f"o arquivo for atualizado."),
             })
 
@@ -314,17 +314,17 @@ def alertas_cobertura(data: dict, trib: dict, hoje: date) -> list:
             if faltam < 0 and not n_rec:
                 avisos.append({
                     "codigo": "cobertura_vencida", "produto": key, "label": rotulo, "nivel": "erro",
-                    "texto": (f"{rotulo}: a aliquota vigente venceu em {ate} e nao ha "
-                              f"prorrogacao em tributos.json. A serie ainda esta "
-                              f"completa porque o dado da ANP nao passou dessa data, "
-                              f"mas a proxima semana publicada ficara de fora."),
+                    "texto": (f"{rotulo}: a alíquota vigente venceu em {fmt_data(ate)} e não há "
+                              f"prorrogação em tributos.json. A série ainda está "
+                              f"completa porque o dado da ANP não passou dessa data, "
+                              f"mas a próxima semana publicada ficará de fora."),
                 })
             elif 0 <= faltam <= AVISO_VIGENCIA_DIAS:
                 avisos.append({
                     "codigo": "cobertura_a_vencer", "produto": key, "label": rotulo, "nivel": "aviso",
-                    "texto": (f"{rotulo}: a aliquota vigente expira em {ate}, daqui a "
-                              f"{faltam} dia(s). Confirme se houve prorrogacao antes "
-                              f"que as semanas comecem a sair da serie."),
+                    "texto": (f"{rotulo}: a alíquota vigente expira em {fmt_data(ate)}, daqui a "
+                              f"{faltam} dia(s). Confirme se houve prorrogação antes "
+                              f"que as semanas comecem a sair da série."),
                 })
 
         # 3. Legislacao sem conferencia recente. A faixa aberta nunca vence, e
@@ -336,8 +336,8 @@ def alertas_cobertura(data: dict, trib: dict, hoje: date) -> list:
                 avisos.append({
                     "codigo": "aliquota_reconferir", "produto": key, "label": rotulo,
                     "nivel": "aviso",
-                    "texto": (f"{rotulo}: a aliquota foi conferida na legislacao pela "
-                              f"ultima vez em {visto}, ha {idade} dias. Confira os "
+                    "texto": (f"{rotulo}: a alíquota foi conferida na legislação pela "
+                              f"última vez em {fmt_data(visto)}, há {idade} dias. Confira os "
                               f"Decretos 5.059 e 5.060/2004 no Planalto e atualize "
                               f"verificado_em em tributos.json."),
                 })
@@ -347,9 +347,9 @@ def alertas_cobertura(data: dict, trib: dict, hoje: date) -> list:
         if interior > 0 and cob.get("de"):
             avisos.append({
                 "codigo": "cobertura_buraco", "produto": key, "label": rotulo, "nivel": "info",
-                "texto": (f"{rotulo}: {interior} semana(s) no meio da serie ficam de fora "
-                          f"por nao haver aliquota unica no periodo ({cob['de']} a "
-                          f"{cob['ate']}) -- exclusao deliberada, nao falta de dado."),
+                "texto": (f"{rotulo}: {interior} semana(s) no meio da série ficam de fora "
+                          f"por não haver alíquota única no período ({fmt_data(cob['de'])} a "
+                          f"{fmt_data(cob['ate'])}) — exclusão deliberada, não falta de dado."),
             })
     return avisos
 
@@ -609,9 +609,9 @@ def resumo_validacao(val: dict) -> dict:
         "sem_conferencia": sorted(set(MATCH) - produtos),
         "pontos_ausentes": faltando,
         "natureza": (
-            "Teste de regressao contra pontos fixos da Sintese Semanal, nao "
-            "validacao continua da semana mais recente: a ANP publica a Sintese "
-            "so em PDF."
+            "Teste de regressão contra pontos fixos da Síntese Semanal, não "
+            "validação contínua da semana mais recente: a ANP publica a Síntese "
+            "só em PDF."
         ),
     }
 
@@ -625,12 +625,12 @@ def write_outputs(data: dict, trib: dict, out_dir: Path, resumo: dict | None = N
         "sintese_fallback": SINTESE_FALLBACK,
         "inicio_serie": trib["inicio_serie"],
         "metodologia": (
-            "Defasagem = preco de realizacao menos PPI, ambos sem tributos. "
-            "O preco de realizacao e o preco medio ponderado semanal de produtores "
-            "e importadores publicado pela ANP (coluna Brasil), do qual sao "
+            "Defasagem = preço de realização menos PPI, ambos sem tributos. "
+            "O preço de realização é o preço médio ponderado semanal de produtores "
+            "e importadores publicado pela ANP (coluna Brasil), do qual são "
             "deduzidos os tributos federais ad rem (PIS/Pasep, Cofins e Cide) "
-            "listados em scripts/tributos.json. Valor negativo indica preco interno "
-            "abaixo da paridade de importacao."
+            "listados em scripts/tributos.json. Valor negativo indica preço interno "
+            "abaixo da paridade de importação."
         ),
         "order": [k for k in MATCH if k in data],
         "validacao": resumo,

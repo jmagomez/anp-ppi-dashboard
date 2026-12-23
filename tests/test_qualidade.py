@@ -217,7 +217,7 @@ class TestDetectorDeDegrau:
         ach = q.Alertas()
         q.checar_degraus(None, ach, defas_qav([-1.0] * 6, [-1.0] * 6), cfg_qav(True))
         avisos = [i for i in ach.itens if i["codigo"] == "aliquota_presumida"]
-        assert avisos and "sustenta a presuncao" in avisos[0]["texto"]
+        assert avisos and "sustenta a presunção" in avisos[0]["texto"]
 
     def test_presumida_com_mercado_agitado_se_declara_inconclusiva(self):
         # Honestidade importa mais que veredito: o teste nao pode fingir que
