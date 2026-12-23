@@ -294,6 +294,10 @@ footer div{margin-bottom:6px}
 </div>
 
 <script>
+// A planilha da ANP grafa estes dois sem acento. A chave fica como veio; so o
+// que aparece na tela e corrigido.
+const ACENTO = {Paranagua:'Paranaguá', Tramandai:'Tramandaí'};
+const terminal = nome => ACENTO[nome] || nome;
 const PALETTE = {gasolina:'#F2B441', diesel:'#4FA8F5', qav:'#A98BF0', glp:'#35C48F'};
 const RANGE_MONTHS = {'3m':3,'6m':6,'1a':12,'3a':36,'5a':60};
 
@@ -429,7 +433,7 @@ function renderChips(){
     const b = document.createElement('button');
     b.className = 'chip' + (state.sel.has(name) ? ' on' : '');
     b.setAttribute('aria-pressed', String(state.sel.has(name)));
-    b.innerHTML = `<span class="sw" style="background:${state.sel.has(name)?termColor(i,P().locations.length):'var(--dim)'}"></span>${name}`;
+    b.innerHTML = `<span class="sw" style="background:${state.sel.has(name)?termColor(i,P().locations.length):'var(--dim)'}"></span>${terminal(name)}`;
     b.onclick = () => {
       state.sel.has(name) ? state.sel.delete(name) : state.sel.add(name);
       renderChips(); renderKPIs(); renderCharts(); renderTabela(); renderHistDef();
@@ -779,7 +783,7 @@ function renderCharts(){
   renderDefComp();
 
   const lines = idx.map(i => ({
-    label: p.locations[i], data: weeks.map(w => w.v[i]),
+    label: terminal(p.locations[i]), data: weeks.map(w => w.v[i]),
     borderColor: termColor(i, n), borderWidth: 1.15,
     pointRadius: 0, pointHoverRadius: 3, tension: .25, spanGaps: true
   }));
@@ -801,7 +805,7 @@ function renderCharts(){
 
   const last = p.weeks[p.weeks.length-1];
   const avgLast = mean(idx.map(i=>last.v[i]));
-  const gaps = idx.map(i => ({name:p.locations[i], v:last.v[i]}))
+  const gaps = idx.map(i => ({name:terminal(p.locations[i]), v:last.v[i]}))
                   .filter(o => o.v!==null && avgLast)
                   .map(o => ({name:o.name, g:(o.v/avgLast-1)*100, v:o.v}))
                   .sort((a,b)=>b.g-a.g);
@@ -900,7 +904,11 @@ function renderMetodologia(){
     conf + `<br><br>` +
     `<b>Limites.</b> A série começa em ${dfmt(DEF.inicio_serie)}, quando passa a valer o regime de alíquotas ` +
     `conferido; semanas anteriores ficam de fora em vez de receberem um número calculado sobre base incerta. ` +
-    `O preço de realização é a média ponderada de todos os produtores e importadores do país, não apenas da Petrobras.`;
+    `O preço de realização é a média ponderada de todos os produtores e importadores do país, não apenas da Petrobras.<br><br>` +
+    `<b>Diesel: a subvenção federal não está na conta.</b> A União paga a produtores e importadores, por meio ` +
+    `da ANP, uma subvenção por litro que eles descontam do preço de venda: R$ 2,12 desde 27/09/2026 (MP 1.391/2026), ` +
+    `renovada a cada 30 dias, e valores menores antes disso. O preço de realização acima é o de venda, já com o ` +
+    `desconto. A defasagem do diesel mostra a distância desse preço à paridade, não a receita total de quem vende.`;
 }
 
 /* ------------------------- orchestration ------------------------- */
