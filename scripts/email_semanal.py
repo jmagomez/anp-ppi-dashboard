@@ -112,6 +112,9 @@ def resumo(ppi, defas):
             "defasagem": dw["gap"] if dw else None,
             "defasagem_pct": dw["gap_pct"] if dw else None,
             "defasagem_ant": dprev["gap_pct"] if dprev else None,
+            "subvencao": (dw or {}).get("subvencao"),
+            "defasagem_sub_pct": (dw or {}).get("gap_sub_pct"),
+            "amostra_atipica": bool((dw or {}).get("amostra_atipica")),
             # Leitura historica pronta, gerada em scripts/estatistica.py. O
             # e-mail nao recalcula nem reescreve a frase: um numero so, num
             # lugar so, para o painel e para o e-mail nao divergirem.
@@ -145,18 +148,28 @@ def _contexto_historico(est):
     return " e ".join(partes)
 
 
+def _com_subvencao(l):
+    """", ou X% com a subvenção", quando houver. Sem isso a manchete do diesel
+    descrevia o preco de venda como se fosse a receita de quem vende."""
+    if not l.get("subvencao") or l.get("defasagem_sub_pct") is None:
+        return ""
+    return f"; com a subvenção federal, {pfmt(l['defasagem_sub_pct'])}"
+
+
 def alertas(linhas):
     out = []
     for l in linhas:
         nome = l["titulo"]
-        if l["defasagem_pct"] is not None:
+        # Semana de media nacional incompleta nao vira manchete de preco: o
+        # aviso proprio dela ja sai em "Avisos e lacunas".
+        if l["defasagem_pct"] is not None and not l.get("amostra_atipica"):
             quando = f" (semana de {dfmt(l['fim_def'])})" if l["fim_def"] else ""
             contexto = _contexto_historico(l.get("estatistica"))
             if abs(l["defasagem_pct"]) >= LIM_DEFASAGEM:
                 lado = "abaixo" if l["defasagem_pct"] < 0 else "acima"
                 out.append(
                     f"{nome}: preço interno {nfmt(abs(l['defasagem_pct']), 1)}% {lado} "
-                    f"da paridade de importação{quando}"
+                    f"da paridade de importação{quando}{_com_subvencao(l)}"
                     + (f" — {contexto}." if contexto else ".")
                 )
             elif contexto:
@@ -277,6 +290,9 @@ def render_texto(linhas, alerts, erros, avisos, sem_ppi, sem_def):
             L.append(f"    Realização ........ {nfmt(l['realizacao'], c)}")
             L.append(f"    Defasagem ......... {nfmt(l['defasagem'], c)}  "
                      f"({pfmt(l['defasagem_pct'])})")
+            if l.get("subvencao"):
+                L.append(f"    Com subvenção ..... {pfmt(l['defasagem_sub_pct'])}  "
+                         f"(soma {nfmt(l['subvencao'], c)} da União)")
             leitura = (l.get("estatistica") or {}).get("leitura")
             if leitura:
                 L.append(f"    Histórico ......... {leitura}")
@@ -355,6 +371,13 @@ def render_html(linhas, alerts, erros, avisos, sem_ppi, sem_def):
           <td style="padding:5px 0 5px 12px;text-align:right;color:{cor(l['var'])};">{pfmt(l['var'])}</td>
         </tr>"""
 
+        linha_sub = "" if not l.get("subvencao") else f"""
+        <tr>
+          <td style="padding:4px 0 0;color:{MUT};">Com a subvenção de {nfmt(l['subvencao'], c)}</td>
+          <td></td>
+          <td style="padding:4px 0 0 12px;text-align:right;color:{cor(l['defasagem_sub_pct'])};">{pfmt(l['defasagem_sub_pct'])}</td>
+        </tr>"""
+
         if l["defasagem_pct"] is not None:
             bloco = f"""
       <table role="presentation" style="width:100%;border-collapse:collapse;font-size:13px;">{linha_ppi}
@@ -370,7 +393,7 @@ def render_html(linhas, alerts, erros, avisos, sem_ppi, sem_def):
           <td style="padding:7px 0 0;text-align:right;font-weight:650;color:{cor(l['defasagem_pct'])};">{nfmt(l['defasagem'], c)}</td>
           <td style="padding:7px 0 0 12px;text-align:right;font-weight:650;color:{cor(l['defasagem_pct'])};">{pfmt(l['defasagem_pct'])}</td>
         </tr>
-      </table>{_leitura_html(l, MUT)}"""
+{linha_sub}      </table>{_leitura_html(l, MUT)}"""
         else:
             bloco = f"""
       <table role="presentation" style="width:100%;border-collapse:collapse;font-size:13px;">{linha_ppi}

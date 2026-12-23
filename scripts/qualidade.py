@@ -243,7 +243,8 @@ def checar_degraus(out_dir: Path, ach: Alertas,
         p = (defas.get("products") or {}).get(key)
         if not p or len(faixas) < 2:
             continue
-        weeks, label = p["weeks"], p.get("label", key)
+        weeks = [w for w in p["weeks"] if not w.get("amostra_atipica")]
+        label = p.get("label", key)
 
         for anterior, atual in zip(faixas, faixas[1:]):
             corte = atual["de"]
