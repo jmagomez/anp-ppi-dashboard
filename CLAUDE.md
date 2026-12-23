@@ -262,9 +262,24 @@ em vez de falhar.
    ligou uma coisa à outra. Por isso existe `verificado_em` em `tributos.json`: passados
    `RECONFERIR_DIAS`, o pipeline pede nova conferência. Só mude a data depois de abrir o
    texto consolidado dos Decretos 5.059 e 5.060/2004.
-7. **Gasolina e diesel vencem juntos em 31/12/2026.** Não preencha 2027 por analogia: a
-   CBS substitui PIS e Cofins em 2027, e a alíquota de combustíveis tem de vir do ato que a
-   fixar. Até lá as semanas de janeiro ficam de fora, com alerta.
+7. **Prazo de subvenção não é prazo de desoneração.** O diesel ficou com tributo zero até
+   31/12/2026 na tabela porque alguém leu o prazo da MP 1.340 (subvenção). A desoneração do
+   Decreto 5.059, art. 1º, § 1º, acabou em 31/05/2026, e desde 01/06 há R$ 0,3515/l. Leia o
+   artigo que fixa a **alíquota**, não o que fixa o pagamento.
+8. **PIS/Cofins valem até 28/02/2027; a CBS começa em 01/03/2027** (liminar do STF,
+   homologação de 21/12/2026, sujeita ao plenário). A gasolina zerada vence antes, em
+   31/12/2026: sem decreto novo, volta ao art. 2º, I (R$ 0,7925 de PIS/Cofins + R$ 0,10 de
+   CIDE). Confirme no Planalto e só então crie a faixa.
+
+## Subvenção e amostra da ANP
+
+- `scripts/subvencoes.json` guarda a subvenção do diesel por período. As portarias valem
+  30 dias: quando sair a prorrogação, estenda o `ate` e atualize `verificado_em`. Sem isso
+  a série com subvenção para, e a outra continua.
+- **A planilha de produtores traz semanas em que a média Brasil não fecha com as regiões**
+  (`amostra_atipica`). Antes de explicar um salto por preço, tributo ou subvenção, olhe as
+  colunas D a H do `.xls`. O salto de R$ 1,40 no diesel em maio parecia subvenção; a
+  gasolina, então sem subvenção, saltou igual na mesma semana.
 
 ---
 

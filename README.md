@@ -53,6 +53,19 @@ data de vigência e fonte em cada faixa.
 planilha de produtores usa outro fechamento. O pareamento é feito pela segunda-feira da
 semana ISO de cada data final.
 
+### Diesel com subvenção, e as semanas que a ANP publicou incompletas
+
+Desde 12/03/2026 a União paga uma subvenção por litro a quem vende diesel, e obriga o
+desconto do mesmo valor no preço de venda. O preço da planilha já vem descontado, então a
+defasagem simples mede o preço, não a receita. A série **com subvenção** soma o valor de
+volta, por período, a partir de [`scripts/subvencoes.json`](scripts/subvencoes.json). Só entra
+a parcela comum a produtor e importador; os adicionais de importador ficam de fora.
+
+Entre março e agosto de 2026 a média Brasil da planilha, para diesel e gasolina, saiu em
+várias semanas mais de 20% acima da região mais barata do país. Essas semanas recebem
+`amostra_atipica`: aparecem como pontos soltos no painel e não entram nas estatísticas nem na
+soma da subvenção. O critério e a evidência estão em `AMOSTRA_LIMITE`, em `scripts/defasagem.py`.
+
 ### Conferência: o que ela é e o que não é
 
 A cada execução o resultado é comparado com valores que a própria ANP publicou na
