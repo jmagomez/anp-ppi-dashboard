@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T12:00:06-03:00",
+ "generated_at": "2026-12-23T09:44:56-03:00",
  "comparado_com": "2026-12-22T00:42:44-03:00",
  "limiares": {
   "variacao_aviso_pct": 20.0,
@@ -19,7 +19,7 @@
    "produto": "diesel",
    "label": "Diesel A S10",
    "nivel": "aviso",
-   "texto": "Diesel A S10: a aliquota vigente expira em 2026-12-31, daqui a 9 dia(s). Confirme se houve prorrogacao antes que as semanas comecem a sair da serie."
+   "texto": "Diesel A S10: a aliquota vigente expira em 2026-12-31, daqui a 8 dia(s). Confirme se houve prorrogacao antes que as semanas comecem a sair da serie."
   },
   {
    "nivel": "info",
