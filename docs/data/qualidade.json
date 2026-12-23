@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T17:52:22-03:00",
+ "generated_at": "2026-12-23T18:43:47-03:00",
  "comparado_com": "2026-12-22T00:42:44-03:00",
  "limiares": {
   "variacao_aviso_pct": 20.0,
@@ -15,39 +15,39 @@
  },
  "alertas": [
   {
-   "codigo": "cobertura_a_vencer",
+   "codigo": "subvencao_a_vencer",
    "produto": "diesel",
    "label": "Diesel A S10",
    "nivel": "aviso",
-   "texto": "Diesel A S10: a aliquota vigente expira em 2026-12-31, daqui a 8 dia(s). Confirme se houve prorrogacao antes que as semanas comecem a sair da serie."
+   "texto": "Diesel A S10: a subvenção registrada vence em 27/12/2026. Sem prorrogação em scripts/subvencoes.json, a série com subvenção para nessa data; a série sem ela continua."
   },
   {
    "codigo": "cobertura_a_vencer",
    "produto": "gasolina",
    "label": "Gasolina A",
    "nivel": "aviso",
-   "texto": "Gasolina A: a aliquota vigente expira em 2026-12-31, daqui a 8 dia(s). Confirme se houve prorrogacao antes que as semanas comecem a sair da serie."
+   "texto": "Gasolina A: a alíquota vigente expira em 31/12/2026, daqui a 8 dia(s). Confirme se houve prorrogação antes que as semanas comecem a sair da série."
   },
   {
    "nivel": "info",
    "codigo": "sem_semana_nova",
    "produto": null,
    "label": null,
-   "texto": "A ANP nao publicou semana nova desde 18/12/2026 (todos os produtos). O painel segue mostrando a ultima semana disponivel."
+   "texto": "A ANP não publicou semana nova desde 18/12/2026 (todos os produtos). O painel segue mostrando a última semana disponível."
   },
   {
    "codigo": "cobertura_buraco",
    "produto": "gasolina",
    "label": "Gasolina A",
    "nivel": "info",
-   "texto": "Gasolina A: 1 semana(s) no meio da serie ficam de fora por nao haver aliquota unica no periodo (2026-09-07 a 2026-09-07) -- exclusao deliberada, nao falta de dado."
+   "texto": "Gasolina A: 1 semana(s) no meio da série ficam de fora por não haver alíquota única no período (07/09/2026 a 07/09/2026) — exclusão deliberada, não falta de dado."
   },
   {
    "codigo": "cobertura_buraco",
    "produto": "qav",
    "label": "QAV",
    "nivel": "info",
-   "texto": "QAV: 1 semana(s) no meio da serie ficam de fora por nao haver aliquota unica no periodo (2026-04-06 a 2026-04-06) -- exclusao deliberada, nao falta de dado."
+   "texto": "QAV: 1 semana(s) no meio da série ficam de fora por não haver alíquota única no período (06/04/2026 a 06/04/2026) — exclusão deliberada, não falta de dado."
   }
  ],
  "degraus": [
@@ -86,9 +86,23 @@
    "taxa_antes": 0.355,
    "taxa_depois": 0.0,
    "mudanca_taxa": -0.355,
-   "salto_defasagem": -0.859284,
-   "residuo": 1.214284,
-   "razao_residuo": 3.421,
+   "salto_defasagem": -1.884828,
+   "residuo": 2.239828,
+   "razao_residuo": 6.309,
+   "semanas_antes": 6,
+   "semanas_depois": 6,
+   "presumida": false
+  },
+  {
+   "produto": "diesel",
+   "label": "Diesel A S10",
+   "corte": "2026-06-01",
+   "taxa_antes": 0.0,
+   "taxa_depois": 0.3515,
+   "mudanca_taxa": 0.3515,
+   "salto_defasagem": -2.262855,
+   "residuo": 1.911355,
+   "razao_residuo": 5.438,
    "semanas_antes": 6,
    "semanas_depois": 6,
    "presumida": false

@@ -32,6 +32,7 @@
    "semanas": 170,
    "semanas_sem_cobertura": 253,
    "semanas_sem_faixa": 1,
+   "semanas_amostra_atipica": 13,
    "cobertura": {
     "sem_faixa": 1,
     "sem_faixa_recente": 0,
@@ -50,15 +51,16 @@
    "semanas": 171,
    "semanas_sem_cobertura": 252,
    "semanas_sem_faixa": 0,
+   "semanas_amostra_atipica": 18,
    "cobertura": {
     "sem_faixa": 0,
     "sem_faixa_recente": 0,
-    "vigencia_ate": "2026-12-31"
+    "vigencia_ate": "2027-02-28"
    },
    "ultima": "2026-12-11",
    "ppi": 5.599476,
-   "realizacao": 3.77678,
-   "defasagem_pct": -32.5512
+   "realizacao": 3.42528,
+   "defasagem_pct": -38.8286
   },
   "qav": {
    "status": "ok",
@@ -66,6 +68,7 @@
    "semanas": 170,
    "semanas_sem_cobertura": 253,
    "semanas_sem_faixa": 1,
+   "semanas_amostra_atipica": 0,
    "cobertura": {
     "sem_faixa": 1,
     "sem_faixa_recente": 0,
@@ -83,6 +86,7 @@
    "semanas": 171,
    "semanas_sem_cobertura": 252,
    "semanas_sem_faixa": 0,
+   "semanas_amostra_atipica": 0,
    "cobertura": {
     "sem_faixa": 0,
     "sem_faixa_recente": 0
