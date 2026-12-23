@@ -255,6 +255,17 @@ em vez de falhar.
    método: o texto consolidado no Planalto mostra o que **continua** valendo; notícia de
    prorrogação mostra o que valia no dia da notícia.
 
+6. **Faixa aberta não vence, então nada avisa quando um decreto a torna falsa.** Foi o
+   caso da gasolina: PIS/Cofins caíram em 10/09/2026 (Decreto 13.116) e foram a zero com a
+   CIDE em 10/10 (Decreto 13.134), e o painel seguiu deduzindo R$ 0,8925/l até 23/12/2026,
+   exagerando a defasagem. Os decretos já estavam citados aqui, no item do QAV, e ninguém
+   ligou uma coisa à outra. Por isso existe `verificado_em` em `tributos.json`: passados
+   `RECONFERIR_DIAS`, o pipeline pede nova conferência. Só mude a data depois de abrir o
+   texto consolidado dos Decretos 5.059 e 5.060/2004.
+7. **Gasolina e diesel vencem juntos em 31/12/2026.** Não preencha 2027 por analogia: a
+   CBS substitui PIS e Cofins em 2027, e a alíquota de combustíveis tem de vir do ato que a
+   fixar. Até lá as semanas de janeiro ficam de fora, com alerta.
+
 ---
 
 ## Em aberto

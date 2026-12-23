@@ -111,8 +111,9 @@ class TestConsistenciaComOCodigo:
     def test_deducao_cobre_toda_semana_da_serie_ate_hoje(self, cfg):
         """Nao pode haver semana sem aliquota entre o inicio e hoje.
 
-        Excecao conhecida e deliberada: a semana mista do QAV em abril/2026,
-        quando a desoneracao entrou numa quarta-feira. Qualquer outro buraco
+        Excecoes conhecidas e deliberadas: as semanas mistas do QAV (abril/2026,
+        desoneracao numa quarta-feira) e da gasolina (setembro/2026, reducao
+        numa quinta-feira). Qualquer outro buraco
         significa que uma vigencia venceu sem prorrogacao -- o produto some do
         grafico e este teste e o que avisa antes de chegar ao painel.
         """
@@ -129,6 +130,39 @@ class TestConsistenciaComOCodigo:
                 semana = date.fromordinal(semana.toordinal() + 7)
             if faltando:
                 buracos[produto] = faltando
-        assert buracos == {} or list(buracos) == ["qav"], buracos
-        if "qav" in buracos:
-            assert len(buracos["qav"]) <= 1, buracos["qav"]
+        mistas = {"qav": ["2026-04-06"], "gasolina": ["2026-09-07"]}
+        assert buracos == mistas, buracos
+
+
+class TestGasolina2026:
+    """Os valores dos decretos, um por regime. Ate 23/12/2026 o pipeline
+    deduzia R$ 0,8925/l em todas estas semanas."""
+
+    @pytest.mark.parametrize("semana, esperado", [
+        ("2026-08-31", 0.8925),
+        ("2026-09-07", None),
+        ("2026-09-14", 0.26),
+        ("2026-10-05", 0.26),
+        ("2026-10-12", 0.0),
+        ("2026-12-28", 0.0),
+        ("2027-01-04", None),
+    ])
+    def test_deducao_por_semana(self, semana, esperado):
+        assert d.deducao(d.carregar_tributos(CAMINHO), "gasolina", semana) == esperado
+
+
+class TestReconferencia:
+    def test_todo_produto_declara_quando_foi_conferido(self, cfg, por_produto):
+        assert set(cfg["verificado_em"]) == set(por_produto)
+        for v in cfg["verificado_em"].values():
+            date.fromisoformat(v)
+
+    @pytest.mark.parametrize("dias, avisa", [(d.RECONFERIR_DIAS, False),
+                                             (d.RECONFERIR_DIAS + 1, True)])
+    def test_avisa_so_depois_do_prazo(self, dias, avisa):
+        visto = date(2026, 1, 1)
+        trib = {"faixas": {}, "verificado_em": {"glp": visto.isoformat()}}
+        dados = {"glp": {"label": "GLP", "cobertura": {}, "weeks": [{"end": "2026-01-02"}]}}
+        hoje = date.fromordinal(visto.toordinal() + dias)
+        codigos = [a["codigo"] for a in d.alertas_cobertura(dados, trib, hoje)]
+        assert ("aliquota_reconferir" in codigos) is avisa

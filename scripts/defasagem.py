@@ -72,6 +72,10 @@ SINTESE_FALLBACK = "https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoe
 
 # Antecedencia com que a expiracao de uma faixa de aliquota passa a ser avisada.
 AVISO_VIGENCIA_DIAS = 45
+# Prazo para reconferir a legislacao de cada produto na fonte primaria. Em 2026
+# os decretos de combustiveis sairam a cada 30 dias, em media; 35 pega o proximo
+# sem pedir conferencia toda semana.
+RECONFERIR_DIAS = 35
 COL_PRODUTO, COL_INI, COL_FIM, COL_BRASIL = 0, 1, 2, 8
 
 # chave do PPI -> (regex do produto na planilha de produtores, fator de unidade)
@@ -127,7 +131,8 @@ def carregar_tributos(path: Path | None = None) -> dict:
         })
     for v in faixas.values():
         v.sort(key=lambda x: x["de"])
-    return {"inicio_serie": cfg["inicio_serie"], "faixas": faixas}
+    return {"inicio_serie": cfg["inicio_serie"], "faixas": faixas,
+            "verificado_em": cfg.get("verificado_em", {})}
 
 
 def checar_links() -> dict:
@@ -214,7 +219,22 @@ def alertas_cobertura(data: dict, trib: dict, hoje: date) -> list:
                               f"que as semanas comecem a sair da serie."),
                 })
 
-        # 3. Buraco no meio da serie: informativo, nao alarme.
+        # 3. Legislacao sem conferencia recente. A faixa aberta nunca vence, e
+        # por isso o item 2 nao enxerga um decreto novo que a torne falsa.
+        visto = trib.get("verificado_em", {}).get(key)
+        if visto:
+            idade = (hoje - date.fromisoformat(visto)).days
+            if idade > RECONFERIR_DIAS:
+                avisos.append({
+                    "codigo": "aliquota_reconferir", "produto": key, "label": rotulo,
+                    "nivel": "aviso",
+                    "texto": (f"{rotulo}: a aliquota foi conferida na legislacao pela "
+                              f"ultima vez em {visto}, ha {idade} dias. Confira os "
+                              f"Decretos 5.059 e 5.060/2004 no Planalto e atualize "
+                              f"verificado_em em tributos.json."),
+                })
+
+        # 4. Buraco no meio da serie: informativo, nao alarme.
         interior = cob.get("sem_faixa", 0) - n_rec
         if interior > 0 and cob.get("de"):
             avisos.append({
