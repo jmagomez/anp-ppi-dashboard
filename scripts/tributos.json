@@ -91,11 +91,22 @@
     {
       "produto": "diesel",
       "de": "2026-03-02",
-      "ate": "2026-12-31",
+      "ate": "2026-05-31",
       "total": 0,
-      "fonte": "Desoneracao do diesel: MP 1.340/2026 e Decreto 12.878/2026, citados na nota (9) da ANP",
+      "fonte": "Decreto 5.059/2004, art. 1o, par. 1o (red. Decretos 12.875 e 12.924/2026): coeficiente 0,99987 ATE 31/05/2026",
       "conferido": "semanas de 02/03, 09/03 e 16/03/2026: tributo implicito entre -0,0038 e 0,0029",
-      "_obs": "A ANP cita 12 e 13/03/2026 como datas dos atos, mas o dado de produtor ja aparece sem tributo na semana iniciada em 02/03/2026; a vigencia aqui segue o dado observado."
+      "_obs": "A ANP cita 12 e 13/03/2026 como datas dos atos, mas o dado de produtor ja aparece sem tributo na semana iniciada em 02/03/2026; a vigencia aqui segue o dado observado. Ate 23/12/2026 esta faixa ia ate 31/12: confundia o prazo da SUBVENCAO da MP 1.340 com o da desoneracao, que acabou em 31/05."
+    },
+    {
+      "produto": "diesel",
+      "de": "2026-06-01",
+      "ate": "2027-02-28",
+      "pis": 0.06261,
+      "cofins": 0.28889,
+      "cide": 0,
+      "fonte": "Decreto 5.059/2004, art. 2o, II (red. Decreto 9.391/2018): PIS R$ 62,61/m3 e Cofins R$ 288,89/m3, vencida a desoneracao em 31/05/2026; CIDE zerada pelo Decreto 5.060/2004",
+      "conferido": "23/12/2026, texto consolidado do Decreto 5.059/2004 no Planalto; coerente com a planilha da ANP: no Centro-Oeste o preco ficou em R$ 3,79 e R$ 3,78/l nas semanas de 25/05 e 01/06, quando a Petrobras cortou R$ 0,3515/l e o imposto voltou no mesmo valor",
+      "_obs": "Termina em 28/02/2027 porque a CBS substitui PIS/Cofins em 01/03/2027 (liminar do STF na homologacao de 21/12/2026). Se a data mudar, mude aqui."
     },
     {
       "produto": "glp",

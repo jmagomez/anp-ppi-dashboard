@@ -1,0 +1,44 @@
+{
+  "_nota": [
+    "Subvencao economica federal ao diesel rodoviario, em R$ por litro.",
+    "",
+    "Quem recebe e obrigado a DESCONTAR o valor do preco de venda (MP 1.391/2026,",
+    "art. 2o, II, e as MPs anteriores). O preco de produtor da ANP e o da nota",
+    "fiscal, portanto ja vem com o desconto: a receita de quem vende e esse preco",
+    "mais a subvencao. E o que a serie 'com subvencao' mostra.",
+    "",
+    "O valor de cada faixa e a parcela COMUM a produtores e importadores. Os",
+    "adicionais so de importador estao em 'adicional_importador' e NAO entram na",
+    "conta: a planilha da ANP nao separa produto nacional de importado, e rateio",
+    "seria estimativa. A serie e, portanto, um piso.",
+    "",
+    "Mesma regra de tributos.json: 'de' e a primeira segunda-feira inteiramente",
+    "sob o valor; a semana em que o valor muda no meio fica de fora."
+  ],
+  "verificado_em": "2026-12-23",
+  "faixas": [
+    {
+      "produto": "diesel", "de": "2026-03-16", "ate": "2026-04-05", "valor": 0.32,
+      "fonte": "MP 1.340/2026, art. 1o: R$ 0,32/l a partir de 12/03/2026 (quinta-feira)"
+    },
+    {
+      "produto": "diesel", "de": "2026-04-13", "ate": "2026-05-31", "valor": 1.12,
+      "adicional_importador": 0.40,
+      "fonte": "MP 1.340/2026, art. 1o e 1o-A (red. MP 1.349/2026): R$ 0,32 + R$ 0,80/l para o produtor, de 07/04 (terca-feira) a 31/05/2026. O importador teve R$ 0,32 + R$ 1,20 (MP 1.349/2026, art. 4o)"
+    },
+    {
+      "produto": "diesel", "de": "2026-06-01", "ate": "2026-06-28", "valor": 1.4715,
+      "fonte": "MP 1.363/2026, art. 1o: R$ 1,12/l desde 01/06/2026, mais R$ 0,3515/l da MP 1.358/2026, art. 1o, par. 1o, II (Portaria MF 1.584/2026), encerrada em 30/06/2026"
+    },
+    {
+      "produto": "diesel", "de": "2026-07-06", "ate": "2026-09-13", "valor": 1.12,
+      "fonte": "MP 1.363/2026, art. 1o: R$ 1,12/l"
+    },
+    {
+      "produto": "diesel", "de": "2026-09-21", "ate": "2026-12-27", "valor": 2.12,
+      "adicional_importador": 1.40,
+      "fonte": "R$ 1,12 da MP 1.363/2026 + R$ 1,00 da Portaria MF 2.813/2026 (15/09); desde 27/09, R$ 2,12 pela MP 1.391/2026 e Portarias MF 2.946, 3.181 e 3.522/2026, a ultima por 30 dias a partir de 28/11/2026",
+      "_obs": "O adicional de R$ 1,40/l do importador (Portaria MF 3.082/2026) valeu so de 13/10 a 12/11/2026."
+    }
+  ]
+}

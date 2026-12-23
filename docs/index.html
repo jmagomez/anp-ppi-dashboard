@@ -298,6 +298,8 @@ footer div{margin-bottom:6px}
 // que aparece na tela e corrigido.
 const ACENTO = {Paranagua:'Paranaguá', Tramandai:'Tramandaí'};
 const terminal = nome => ACENTO[nome] || nome;
+// Fora de --up/--down: a linha passa por cima das barras de defasagem.
+const COR_SUBV = '#8B5CF6';
 const PALETTE = {gasolina:'#F2B441', diesel:'#4FA8F5', qav:'#A98BF0', glp:'#35C48F'};
 const RANGE_MONTHS = {'3m':3,'6m':6,'1a':12,'3a':36,'5a':60};
 
@@ -470,8 +472,15 @@ function renderKPIs(){
   if(dw){
     cards.push({
       lab:'Defasagem vs. paridade', wk:`semana de ${semDef}`, val:sinal(dw.gap_pct),
-      sub:`${nfmt(dw.gap)} ${p.unit} · preço interno ${dw.gap_pct<0?'abaixo':'acima'} do PPI`,
+      sub: dw.amostra_atipica
+        ? 'média nacional da ANP incompleta nesta semana: não leia como preço'
+        : `${nfmt(dw.gap)} ${p.unit} · preço interno ${dw.gap_pct<0?'abaixo':'acima'} do PPI`,
       cls: dw.gap_pct>0 ? 'up' : 'down', hl:true
+    });
+    if(dw.subvencao > 0) cards.push({
+      lab:'Defasagem com a subvenção', wk:`semana de ${semDef}`, val:sinal(dw.gap_sub_pct),
+      sub:`${nfmt(dw.real)} de venda + ${nfmt(dw.subvencao)} da União = ${nfmt(dw.real_sub)}`,
+      cls: dw.gap_sub_pct>0 ? 'up' : 'down'
     });
     cards.push({
       lab:'Realização vs. PPI', wk:`semana de ${semDef}`, val:nfmt(dw.real),
@@ -686,7 +695,18 @@ function renderDefasagem(){
   const ult = d.weeks[d.weeks.length-1];
   $('#def-hint').textContent =
     `${p.title} · ${p.unit} · até a semana de ${dfmt(ult.end)}, desde ${dfmt(DEF.inicio_serie)}. `
-    + `Ambas as curvas sem tributos.`;
+    + `Valores sem tributos.`;
+
+  // Semana em que a media nacional da ANP saiu incompleta: vira ponto solto,
+  // fora das linhas. Ligada a serie, ela desenhava saltos de R$ 1,50 que nunca
+  // existiram. O criterio esta em AMOSTRA_LIMITE, em scripts/defasagem.py.
+  const atipica = w => !!w.amostra_atipica;
+  const temAtipica = weeks.some(atipica);
+  const temSubv = weeks.some(w => w.subvencao > 0);
+  if(temSubv) $('#def-hint').textContent +=
+    ' A linha violeta soma a subvenção federal que quem vende recebe à parte.';
+  if(temAtipica) $('#def-hint').textContent +=
+    ' Pontos soltos: semanas em que a média nacional da ANP saiu incompleta (ver a metodologia).';
 
   draw('c-def', {
     type:'line',
@@ -694,9 +714,16 @@ function renderDefasagem(){
       {label:'PPI (paridade de importação)', data:weeks.map(w=>w.ppi),
        borderColor:cssVar('--accent'), backgroundColor:cssVar('--accent'),
        borderWidth:2.2, pointRadius:0, pointHoverRadius:4, tension:.25, spanGaps:true},
-      {label:'Preço de realização', data:weeks.map(w=>w.real),
+      {label:'Preço de realização', data:weeks.map(w=>atipica(w)?null:w.real),
        borderColor:cssVar('--txt'), backgroundColor:cssVar('--txt'), borderDash:[5,3],
-       borderWidth:2.2, pointRadius:0, pointHoverRadius:4, tension:.25, spanGaps:true}
+       borderWidth:2.2, pointRadius:0, pointHoverRadius:4, tension:.25, spanGaps:false},
+      ...(temSubv ? [{label:'Realização + subvenção',
+       data:weeks.map(w=>w.subvencao>0 ? w.real_sub : null),
+       borderColor:COR_SUBV, backgroundColor:COR_SUBV,
+       borderWidth:2.6, pointRadius:0, pointHoverRadius:4, tension:.25, spanGaps:false}] : []),
+      ...(temAtipica ? [{label:'Média da ANP incompleta', data:weeks.map(w=>atipica(w)?w.real:null),
+       borderColor:cssVar('--dim'), backgroundColor:'transparent', showLine:false, pointStyle:'circle',
+       borderWidth:1.2, pointRadius:2.6, pointHoverRadius:4}] : [])
     ]},
     options:{
       responsive:true, maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
@@ -706,7 +733,10 @@ function renderDefasagem(){
           label:c=>` ${c.dataset.label}: ${nfmt(c.parsed.y)} ${p.unit}`,
           afterBody:items=>{
             const w = weeks[items[0].dataIndex];
-            return `defasagem: ${sinal(w.gap_pct)} (${nfmt(w.gap)} ${p.unit})`;
+            if(atipica(w)) return 'média nacional incompleta: sem leitura de defasagem';
+            const l = [`defasagem: ${sinal(w.gap_pct)} (${nfmt(w.gap)} ${p.unit})`];
+            if(w.subvencao > 0) l.push(`com subvenção de ${nfmt(w.subvencao)}: ${sinal(w.gap_sub_pct)}`);
+            return l;
           }
         }}
       },
@@ -720,14 +750,20 @@ function renderDefasagem(){
   draw('c-gapt', {
     type:'bar',
     data:{labels, datasets:[{
-      data:weeks.map(w=>w.gap_pct),
+      label:'sem subvenção',
+      data:weeks.map(w=>atipica(w)?null:w.gap_pct),
       backgroundColor:weeks.map(w=>w.gap_pct>=0 ? cssVar('--up') : cssVar('--down')),
-      borderRadius:2, barPercentage:1, categoryPercentage:1, maxBarThickness:14
-    }]},
+      borderRadius:2, barPercentage:1, categoryPercentage:1, maxBarThickness:14, order:2
+    }, ...(temSubv ? [{
+      type:'line', label:'com subvenção', data:weeks.map(w=>w.subvencao>0 ? w.gap_sub_pct : null),
+      borderColor:COR_SUBV, backgroundColor:COR_SUBV, borderWidth:2.6,
+      pointRadius:0, pointHoverRadius:4, tension:.25, spanGaps:false, order:1
+    }] : [])]},
     options:{
       responsive:true, maintainAspectRatio:false,
-      plugins:{legend:{display:false},
-        tooltip:{callbacks:{label:c=>` defasagem ${sinal(c.parsed.y)}`}}},
+      plugins:{legend:{display:temSubv, position:'bottom',
+          labels:{boxWidth:14, padding:10}},
+        tooltip:{callbacks:{label:c=>` ${temSubv ? c.dataset.label : 'defasagem'} ${sinal(c.parsed.y)}`}}},
       scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7}},
               y:{grid:{color:cssVar('--grid')},ticks:{callback:v=>v.toFixed(0)+'%'}}}
     }
@@ -748,12 +784,12 @@ function renderDefComp(){
 
   const ds = (DEF.order || Object.keys(DEF.products)).map(k => {
     const p = DEF.products[k];
-    const map = new Map(p.weeks.map(w => [w.end, w.gap_pct]));
+    const map = new Map(p.weeks.filter(w => !w.amostra_atipica).map(w => [w.end, w.gap_pct]));
     return {
       label: p.label, data: ends.map(e => map.has(e) ? map.get(e) : null),
       borderColor: PALETTE[k], backgroundColor: PALETTE[k],
       borderWidth: k===state.p ? 2.6 : 1.5,
-      pointRadius:0, pointHoverRadius:3, tension:.25, spanGaps:true
+      pointRadius:0, pointHoverRadius:3, tension:.25, spanGaps:false
     };
   });
 
@@ -905,10 +941,17 @@ function renderMetodologia(){
     `<b>Limites.</b> A série começa em ${dfmt(DEF.inicio_serie)}, quando passa a valer o regime de alíquotas ` +
     `conferido; semanas anteriores ficam de fora em vez de receberem um número calculado sobre base incerta. ` +
     `O preço de realização é a média ponderada de todos os produtores e importadores do país, não apenas da Petrobras.<br><br>` +
-    `<b>Diesel: a subvenção federal não está na conta.</b> A União paga a produtores e importadores, por meio ` +
-    `da ANP, uma subvenção por litro que eles descontam do preço de venda: R$ 2,12 desde 27/09/2026 (MP 1.391/2026), ` +
-    `renovada a cada 30 dias, e valores menores antes disso. O preço de realização acima é o de venda, já com o ` +
-    `desconto. A defasagem do diesel mostra a distância desse preço à paridade, não a receita total de quem vende.`;
+    `<b>Diesel com subvenção.</b> A União paga a produtores e importadores, por meio da ANP, um valor por litro que ` +
+    `eles são obrigados a descontar do preço de venda. O preço de realização já vem com o desconto; a linha violeta soma ` +
+    `o valor de volta e mostra a receita por litro de quem vende. Valores por período, com o ato de cada um, em ` +
+    `<code>scripts/subvencoes.json</code>. Entra só a parcela comum a produtores e importadores: os adicionais exclusivos ` +
+    `do importador ficam de fora, porque a ANP não separa o preço do produto importado. A série é, portanto, um piso. ` +
+    `A gasolina também teve subvenção (R$ 0,44 por litro, de 25/05 a 09/09/2026), que não está somada aqui.<br><br>` +
+    `<b>Semanas com média incompleta.</b> Em parte de março a agosto de 2026, a média nacional da ANP para gasolina e diesel ` +
+    `ficou mais de 20% acima da região mais barata do país, o que não tinha acontecido desde 2023. Na semana encerrada em ` +
+    `26/07, por exemplo, Centro-Oeste, Sul e Sudeste estavam entre R$ 3,75 e R$ 3,93 e a média nacional do diesel saiu ` +
+    `R$ 5,32. A leitura provável é que faltou volume da Petrobras na ponderação; a planilha avisa que o dado é preliminar. ` +
+    `Essas semanas aparecem como pontos soltos e ficam fora das estatísticas e da soma da subvenção.`;
 }
 
 /* ------------------------- orchestration ------------------------- */

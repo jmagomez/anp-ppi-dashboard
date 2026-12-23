@@ -88,15 +88,15 @@ def checar_ppi(products: dict, anterior: dict | None, ach: Alertas,
             if n_now < n_ant:
                 ach.erro(
                     "serie_encolheu", key, label,
-                    f"{label}: a serie encolheu de {n_ant} para {n_now} semanas. "
-                    f"A planilha da ANP pode ter sido republicada incompleta -- "
+                    f"{label}: a série encolheu de {n_ant} para {n_now} semanas. "
+                    f"A planilha da ANP pode ter sido republicada incompleta — "
                     f"conferir antes de aceitar este dado."
                 )
             fim_ant = ant["weeks"][-1]["end"] if ant.get("weeks") else None
             if fim_ant and weeks[-1]["end"] < fim_ant:
                 ach.erro(
                     "serie_retrocedeu", key, label,
-                    f"{label}: a ultima semana retrocedeu de {fmt_data(fim_ant)} para "
+                    f"{label}: a última semana retrocedeu de {fmt_data(fim_ant)} para "
                     f"{fmt_data(weeks[-1]['end'])}."
                 )
             elif fim_ant and weeks[-1]["end"] == fim_ant:
@@ -106,7 +106,7 @@ def checar_ppi(products: dict, anterior: dict | None, ach: Alertas,
                 sumidos = sorted(set(ant.get("locations", [])) - set(locs))
                 ach.aviso(
                     "terminal_sumiu", key, label,
-                    f"{label}: {n_loc_ant - len(locs)} terminal(is) sairam da planilha"
+                    f"{label}: {n_loc_ant - len(locs)} terminal(is) saíram da planilha"
                     + (f" ({', '.join(sumidos)})" if sumidos else "") + "."
                 )
 
@@ -116,7 +116,7 @@ def checar_ppi(products: dict, anterior: dict | None, ach: Alertas,
         if dup:
             ach.erro(
                 "semana_duplicada", key, label,
-                f"{label}: semana(s) repetida(s) na serie: "
+                f"{label}: semana(s) repetida(s) na série: "
                 f"{', '.join(fmt_data(d) for d in dup[:5])}."
             )
 
@@ -131,7 +131,7 @@ def checar_ppi(products: dict, anterior: dict | None, ach: Alertas,
             ult = recentes[-1]
             ach.aviso(
                 "buraco_calendario", key, label,
-                f"{label}: {len(recentes)} intervalo(s) sem publicacao no ultimo ano; "
+                f"{label}: {len(recentes)} intervalo(s) sem publicação no último ano; "
                 f"o mais recente entre {fmt_data(ult[0])} e {fmt_data(ult[1])} "
                 f"({ult[2]} semana(s) sem dado)."
             )
@@ -140,7 +140,7 @@ def checar_ppi(products: dict, anterior: dict | None, ach: Alertas,
         if negativos:
             ach.erro(
                 "valor_nao_positivo", key, label,
-                f"{label}: {negativos} valor(es) zerados ou negativos na serie."
+                f"{label}: {negativos} valor(es) zerados ou negativos na série."
             )
 
         # --- ultima semana ----------------------------------------------------
@@ -149,7 +149,7 @@ def checar_ppi(products: dict, anterior: dict | None, ach: Alertas,
         if locs and com_dado / len(locs) < COBERTURA_MIN:
             ach.aviso(
                 "cobertura_baixa", key, label,
-                f"{label}: so {com_dado} de {len(locs)} terminais tem dado na semana "
+                f"{label}: só {com_dado} de {len(locs)} terminais têm dado na semana "
                 f"de {fmt_data(last['end'])} ({com_dado / len(locs):.0%} de cobertura)."
             )
 
@@ -163,7 +163,7 @@ def checar_ppi(products: dict, anterior: dict | None, ach: Alertas,
                 ach.aviso(
                     "terminal_fora_da_faixa", key, label,
                     f"{label}: {len(fora)} terminal(is) a mais de {DESVIO_TERMINAL:.0f}% "
-                    f"da media na semana de {fmt_data(last['end'])}; o maior desvio e "
+                    f"da média na semana de {fmt_data(last['end'])}; o maior desvio é "
                     f"{pior[0]} ({fmt_pct((pior[1] / med - 1) * 100)})."
                 )
 
@@ -174,14 +174,14 @@ def checar_ppi(products: dict, anterior: dict | None, ach: Alertas,
                 if abs(var) >= VAR_ERRO:
                     ach.erro(
                         "variacao_impossivel", key, label,
-                        f"{label}: PPI medio variou {fmt_pct(var)} em uma semana "
-                        f"({fmt_num(ant_med, 4)} para {fmt_num(med, 4)}). Variacao dessa ordem "
-                        f"costuma ser erro de publicacao, nao mercado."
+                        f"{label}: PPI médio variou {fmt_pct(var)} em uma semana "
+                        f"({fmt_num(ant_med, 4)} para {fmt_num(med, 4)}). Variação dessa ordem "
+                        f"costuma ser erro de publicação, não mercado."
                     )
                 elif abs(var) >= VAR_AVISO:
                     ach.aviso(
                         "variacao_extrema", key, label,
-                        f"{label}: PPI medio variou {fmt_pct(var)} em uma semana "
+                        f"{label}: PPI médio variou {fmt_pct(var)} em uma semana "
                         f"({fmt_num(ant_med, 4)} para {fmt_num(med, 4)})."
                     )
 
@@ -191,8 +191,8 @@ def checar_ppi(products: dict, anterior: dict | None, ach: Alertas,
             else ", ".join(l for l, _ in parados)
         ach.info(
             "sem_semana_nova", None, None,
-            f"A ANP nao publicou semana nova desde {quando} ({quais}). "
-            f"O painel segue mostrando a ultima semana disponivel."
+            f"A ANP não publicou semana nova desde {quando} ({quais}). "
+            f"O painel segue mostrando a última semana disponível."
         )
 
 
@@ -243,7 +243,8 @@ def checar_degraus(out_dir: Path, ach: Alertas,
         p = (defas.get("products") or {}).get(key)
         if not p or len(faixas) < 2:
             continue
-        weeks, label = p["weeks"], p.get("label", key)
+        weeks = [w for w in p["weeks"] if not w.get("amostra_atipica")]
+        label = p.get("label", key)
 
         for anterior, atual in zip(faixas, faixas[1:]):
             corte = atual["de"]
@@ -257,8 +258,8 @@ def checar_degraus(out_dir: Path, ach: Alertas,
                 if atual.get("presumido"):
                     ach.aviso(
                         "aliquota_presumida", key, label,
-                        f"{label}: a aliquota vigente desde {fmt_data(corte)} e presumida e "
-                        f"ainda nao ha semanas suficientes depois do corte para o teste "
+                        f"{label}: a alíquota vigente desde {fmt_data(corte)} é presumida e "
+                        f"ainda não há semanas suficientes depois do corte para o teste "
                         f"de continuidade rodar. Confirmar em fonte oficial."
                     )
                 continue
@@ -281,29 +282,29 @@ def checar_degraus(out_dir: Path, ach: Alertas,
             if razao <= RESIDUO_ACUSA:
                 ach.erro(
                     "degrau_aliquota", key, label,
-                    f"{label}: na virada de aliquota de {fmt_data(corte)} a defasagem saltou "
-                    f"{fmt_num(salto, 4)} R$, que e quase exatamente o oposto da mudanca de "
-                    f"aliquota ({fmt_num(d_taxa, 4)} R$). Essa e a assinatura de aliquota "
-                    f"errada em scripts/tributos.json -- residuo de {fmt_num(residuo, 4)} R$, "
-                    f"{razao:.0%} da mudanca."
+                    f"{label}: na virada de alíquota de {fmt_data(corte)} a defasagem saltou "
+                    f"{fmt_num(salto, 4)} R$, que é quase exatamente o oposto da mudança de "
+                    f"alíquota ({fmt_num(d_taxa, 4)} R$). Essa é a assinatura de alíquota "
+                    f"errada em scripts/tributos.json — resíduo de {fmt_num(residuo, 4)} R$, "
+                    f"{razao:.0%} da mudança."
                 )
             elif atual.get("presumido"):
                 if razao >= RESIDUO_INCONCLUSIVO:
                     ach.aviso(
                         "aliquota_presumida", key, label,
-                        f"{label}: a aliquota vigente desde {fmt_data(corte)} e presumida, nao "
-                        f"confirmada em fonte oficial. O teste de continuidade e "
-                        f"inconclusivo: o preco se moveu {razao:.0f} vezes mais que a "
-                        f"mudanca de aliquota no periodo, entao ele nao confirma nem "
-                        f"desmente a presuncao."
+                        f"{label}: a alíquota vigente desde {fmt_data(corte)} é presumida, não "
+                        f"confirmada em fonte oficial. O teste de continuidade é "
+                        f"inconclusivo: o preço se moveu {razao:.0f} vezes mais que a "
+                        f"mudança de alíquota no período, então ele não confirma nem "
+                        f"desmente a presunção."
                     )
                 else:
                     ach.aviso(
                         "aliquota_presumida", key, label,
-                        f"{label}: a aliquota vigente desde {fmt_data(corte)} e presumida, nao "
-                        f"confirmada em fonte oficial. O teste de continuidade nao acusou "
-                        f"a assinatura de erro (residuo de {fmt_num(residuo, 4)} R$), o que "
-                        f"sustenta a presuncao sem confirma-la."
+                        f"{label}: a alíquota vigente desde {fmt_data(corte)} é presumida, não "
+                        f"confirmada em fonte oficial. O teste de continuidade não acusou "
+                        f"a assinatura de erro (resíduo de {fmt_num(residuo, 4)} R$), o que "
+                        f"sustenta a presunção sem confirmá-la."
                     )
     return degraus
 
