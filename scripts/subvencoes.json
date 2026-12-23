@@ -1,6 +1,6 @@
 {
   "_nota": [
-    "Subvencao economica federal ao diesel rodoviario, em R$ por litro.",
+    "Subvencao economica federal ao diesel rodoviario e a gasolina, em R$ por litro.",
     "",
     "Quem recebe e obrigado a DESCONTAR o valor do preco de venda (MP 1.391/2026,",
     "art. 2o, II, e as MPs anteriores). O preco de produtor da ANP e o da nota",
@@ -13,8 +13,14 @@
     "seria estimativa. A serie e, portanto, um piso.",
     "",
     "Mesma regra de tributos.json: 'de' e a primeira segunda-feira inteiramente",
-    "sob o valor; a semana em que o valor muda no meio fica de fora."
+    "sob o valor; a semana em que o valor muda no meio fica de fora.",
+    "",
+    "'inicio' e o dia em que o programa comecou: antes dele a subvencao e zero.",
+    "Programa ENCERRADO por ato ganha uma faixa de valor zero com 'ate': null e a",
+    "fonte do encerramento. Programa que so venceu, sem ato, nao ganha: 'nao sei se",
+    "foi prorrogado' nao e o mesmo que 'acabou'."
   ],
+  "inicio": {"diesel": "2026-03-12", "gasolina": "2026-05-25"},
   "verificado_em": "2026-12-23",
   "faixas": [
     {
@@ -39,6 +45,14 @@
       "adicional_importador": 1.40,
       "fonte": "R$ 1,12 da MP 1.363/2026 + R$ 1,00 da Portaria MF 2.813/2026 (15/09); desde 27/09, R$ 2,12 pela MP 1.391/2026 e Portarias MF 2.946, 3.181 e 3.522/2026, a ultima por 30 dias a partir de 28/11/2026",
       "_obs": "O adicional de R$ 1,40/l do importador (Portaria MF 3.082/2026) valeu so de 13/10 a 12/11/2026."
+    },
+    {
+      "produto": "gasolina", "de": "2026-05-25", "ate": "2026-09-06", "valor": 0.44,
+      "fonte": "MP 1.358/2026, art. 1o, par. 1o, I, e Decreto 12.984/2026: R$ 0,44/l desde 25/05/2026 (segunda-feira), prorrogada pelas Portarias MF 2.198/2026 (ate 25/08) e 2.571/2026 (ate 09/09, quarta-feira)"
+    },
+    {
+      "produto": "gasolina", "de": "2026-09-14", "ate": null, "valor": 0,
+      "fonte": "Encerrada em 09/09/2026: a MP 1.358 perdeu a vigencia e o Decreto 13.116/2026 trocou a subvencao por reducao de PIS/Cofins a partir de 10/09"
     }
   ]
 }

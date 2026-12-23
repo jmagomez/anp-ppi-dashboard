@@ -59,6 +59,17 @@ class TestValores:
     def test_valor_da_semana(self, subv, semana, esperado):
         assert d.subvencao(subv, "diesel", semana) == esperado
 
+    @pytest.mark.parametrize("semana, esperado", [
+        ("2026-05-18", 0.0),
+        ("2026-05-25", 0.44),    # comecou na propria segunda-feira
+        ("2026-08-31", 0.44),
+        ("2026-09-07", None),    # acabou em 09/09, quarta-feira
+        ("2026-09-14", 0.0),
+        ("2027-06-07", 0.0),     # encerrada por ato: zero, e nao "nao sei"
+    ])
+    def test_gasolina_por_semana(self, subv, semana, esperado):
+        assert d.subvencao(subv, "gasolina", semana) == esperado
+
     def test_produto_sem_programa_devolve_none(self, subv):
         assert d.subvencao(subv, "glp", "2026-10-05") is None
 
@@ -67,10 +78,14 @@ class TestValores:
             faixas = json.load(fh)["faixas"]
         for f in faixas:
             assert date.fromisoformat(f["de"]).weekday() == 0, f
-            assert date.fromisoformat(f["ate"]).weekday() == 6, f
             assert f["fonte"]
+            if f["ate"] is None:
+                assert f["valor"] == 0, "faixa aberta so para programa encerrado"
+            else:
+                assert date.fromisoformat(f["ate"]).weekday() == 6, f
         for a, b in zip(faixas, faixas[1:]):
-            assert a["ate"] < b["de"]
+            if a["produto"] == b["produto"]:
+                assert a["ate"] and a["ate"] < b["de"]
 
 
 class TestTributoDoDieselDepoisDeMaio:
@@ -137,6 +152,10 @@ class TestAlertas:
     def test_avisa_o_vencimento_da_portaria(self, subv, hoje, n):
         dados = {"diesel": {"label": "Diesel A S10"}}
         assert len(d.alertas_subvencao(dados, subv, date.fromisoformat(hoje))) == n
+
+    def test_programa_encerrado_nao_gera_aviso(self, subv):
+        dados = {"gasolina": {"label": "Gasolina A"}}
+        assert d.alertas_subvencao(dados, subv, date(2027, 1, 10)) == []
 
     def test_avisa_quando_a_ultima_semana_e_incompleta(self):
         dados = {"diesel": {"label": "D", "weeks": [{"end": "2026-07-24", "amostra_atipica": True}]}}

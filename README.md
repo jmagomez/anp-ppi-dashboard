@@ -53,9 +53,10 @@ data de vigência e fonte em cada faixa.
 planilha de produtores usa outro fechamento. O pareamento é feito pela segunda-feira da
 semana ISO de cada data final.
 
-### Diesel com subvenção, e as semanas que a ANP publicou incompletas
+### Diesel e gasolina com subvenção, e as semanas que a ANP publicou incompletas
 
-Desde 12/03/2026 a União paga uma subvenção por litro a quem vende diesel, e obriga o
+Desde 12/03/2026 a União paga uma subvenção por litro a quem vende diesel (e pagou a quem
+vendeu gasolina, de 25/05 a 09/09/2026), e obriga o
 desconto do mesmo valor no preço de venda. O preço da planilha já vem descontado, então a
 defasagem simples mede o preço, não a receita. A série **com subvenção** soma o valor de
 volta, por período, a partir de [`scripts/subvencoes.json`](scripts/subvencoes.json). Só entra
