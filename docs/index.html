@@ -211,7 +211,7 @@ footer div{margin-bottom:6px}
 
       <section class="card c12">
         <h2>Defasagem comparada entre produtos</h2>
-        <p class="hint">Os quatro produtos na mesma escala. Acima de zero, preço interno acima da paridade.</p>
+        <p class="hint">Os quatro produtos na mesma escala, pelo preço de venda, sem somar subvenção. Acima de zero, preço interno acima da paridade.</p>
         <div class="chart-box">
           <canvas id="c-defcomp" role="img" aria-label="Defasagem percentual de gasolina, diesel, QAV e GLP na mesma escala."></canvas>
         </div>
@@ -762,7 +762,11 @@ function renderDefasagem(){
     options:{
       responsive:true, maintainAspectRatio:false,
       plugins:{legend:{display:temSubv, position:'bottom',
-          labels:{boxWidth:14, padding:10}},
+          // As barras mudam de cor pelo sinal; na legenda, a cor da primeira
+          // (vermelha) dizia que "sem subvenção" era vermelho.
+          labels:{boxWidth:14, padding:10, generateLabels:ch =>
+            Chart.defaults.plugins.legend.labels.generateLabels(ch).map(l =>
+              l.datasetIndex === 0 ? {...l, fillStyle:cssVar('--dim'), strokeStyle:cssVar('--dim')} : l)}},
         tooltip:{callbacks:{label:c=>` ${temSubv ? c.dataset.label : 'defasagem'} ${sinal(c.parsed.y)}`}}},
       scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7}},
               y:{grid:{color:cssVar('--grid')},ticks:{callback:v=>v.toFixed(0)+'%'}}}
@@ -941,12 +945,13 @@ function renderMetodologia(){
     `<b>Limites.</b> A série começa em ${dfmt(DEF.inicio_serie)}, quando passa a valer o regime de alíquotas ` +
     `conferido; semanas anteriores ficam de fora em vez de receberem um número calculado sobre base incerta. ` +
     `O preço de realização é a média ponderada de todos os produtores e importadores do país, não apenas da Petrobras.<br><br>` +
-    `<b>Diesel com subvenção.</b> A União paga a produtores e importadores, por meio da ANP, um valor por litro que ` +
-    `eles são obrigados a descontar do preço de venda. O preço de realização já vem com o desconto; a linha violeta soma ` +
-    `o valor de volta e mostra a receita por litro de quem vende. Valores por período, com o ato de cada um, em ` +
-    `<code>scripts/subvencoes.json</code>. Entra só a parcela comum a produtores e importadores: os adicionais exclusivos ` +
-    `do importador ficam de fora, porque a ANP não separa o preço do produto importado. A série é, portanto, um piso. ` +
-    `A gasolina também teve subvenção (R$ 0,44 por litro, de 25/05 a 09/09/2026), que não está somada aqui.<br><br>` +
+    `<b>Diesel e gasolina com subvenção.</b> Em 2026 a União pagou a produtores e importadores, por meio da ANP, um valor ` +
+    `por litro que eles são obrigados a descontar do preço de venda. O preço de realização já vem com o desconto; a linha ` +
+    `violeta soma o valor de volta e mostra a receita por litro de quem vende. No diesel, desde 12/03; na gasolina, ` +
+    `R$ 0,44 por litro de 25/05 a 09/09, trocados depois por corte de PIS/Cofins. Valores por período, com o ato de cada ` +
+    `um, em <code>scripts/subvencoes.json</code>. Entra só a parcela comum a produtores e importadores: os adicionais ` +
+    `exclusivos do importador ficam de fora, porque a ANP não separa o preço do produto importado. No diesel, a série é, ` +
+    `portanto, um piso.<br><br>` +
     `<b>Semanas com média incompleta.</b> Em parte de março a agosto de 2026, a média nacional da ANP para gasolina e diesel ` +
     `ficou mais de 20% acima da região mais barata do país, o que não tinha acontecido desde 2023. Na semana encerrada em ` +
     `26/07, por exemplo, Centro-Oeste, Sul e Sudeste estavam entre R$ 3,75 e R$ 3,93 e a média nacional do diesel saiu ` +
