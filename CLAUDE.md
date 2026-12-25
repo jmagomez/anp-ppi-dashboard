@@ -98,7 +98,11 @@ projeto já quebrou alguma vez.
    gente, não de paciência. A severidade escala: 1 ou 2 dias é `aviso` e o job
    termina verde; do terceiro em diante é `erro` e o job fica vermelho. Alarme que
    toca todo dia sem exigir ação ensina a ignorar o alarme, e o próximo — que
-   exigir — vai parecer igual aos anteriores.
+   exigir — vai parecer igual aos anteriores. A conta é de **dias**, não de execuções:
+   todo merge em `scripts/` dispara uma coleta. E vale para as **duas** planilhas:
+   `defasagem.run()` levanta quando a de produtores falha, e `build_data.py` publica
+   `defasagem_indisponivel` ou `defasagem_falhou`. Engolir a exceção ali deixava a
+   defasagem velha no ar sem aviso.
 
 ---
 
@@ -120,7 +124,7 @@ degrada com aviso em vez de falhar. Quem decide erro contra aviso é o
 
 ```bash
 pip install -r requirements.txt pytest ruff
-pytest tests -q                       # 167 testes, todos offline
+pytest tests -q                       # 221 testes, todos offline
 ruff check --select E9,F scripts tests smoke
 ```
 
@@ -184,6 +188,10 @@ em vez de falhar.
   rodou com UA de Chrome, `Referer` e `Accept-Language` e tomou o mesmo
   `ConnectionResetError(104)` nas cinco tentativas. A hipótese do User-Agent está
   **testada e refutada**: não gaste tempo refinando cabeçalho.
+- **O pior caso da espera tem de caber no `timeout-minutes`.** Com 180 s por tentativa, uma
+  origem que aceita a conexão e não responde levava o job além dos 20 minutos: ele morria
+  antes de gravar a falha, e o painel não avisava nada. Visto em 25/12/2026, no run #204.
+  Quem mexer em `TIMEOUT` ou `TENTATIVAS` tem um teste que faz essa conta.
 - **Não existe espelho do PPI.** Levantamento de 23/11/2026, registrado aqui para
   ninguém refazer a busca:
 

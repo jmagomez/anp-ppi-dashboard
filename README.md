@@ -142,6 +142,8 @@ em `scripts/defasagem.py` porque dependem das faixas de `tributos.json`.
 | `aviso` | terminal sumiu da planilha; cobertura abaixo de 80% |
 | `aviso` | buraco no calendário no último ano; alíquota presumida |
 | `aviso` | alíquota vigente expira em até 45 dias |
+| `aviso` | a ANP não respondeu: PPI ou defasagem são da coleta anterior (`erro` a partir do 3º dia sem PPI) |
+| `erro` | o cálculo da defasagem falhou; os números são da execução anterior |
 | `info` | a ANP não publicou semana nova; buraco deliberado no meio da série |
 
 Nível `info` fica só no dashboard: são fatos permanentes da série e, repetidos toda semana no
@@ -187,6 +189,8 @@ sintaxe em `scripts/` só aparecia às 8h da manhã, na execução agendada.
 | `tests/test_comum.py` | escrita idempotente e formatação pt-BR |
 | `tests/test_alertas.py` | schema único dos alertas e os níveis da cobertura de alíquota |
 | `tests/test_estatistica.py` | cada decisão de método da leitura histórica: empate no percentil, zero como "acima", recorde, teto da meia-vida e série que não reverte |
+| `tests/test_coleta.py` | ANP fora do ar: novas tentativas, contagem por dia, aviso no painel para as duas planilhas e espera que cabe no limite do job |
+| `tests/test_subvencao.py` | valor da subvenção semana a semana, semanas de amostra incompleta e aviso de vencimento |
 | `tests/test_email_semanal.py` | o e-mail imprime a frase pronta do artefato em vez de reescrevê-la, e um produto não vira três itens de destaque |
 
 ### Teste de fumaça do painel
