@@ -163,6 +163,11 @@ def casas_da_unidade(unidade: str) -> int:
 TENTATIVAS = 5
 ESPERA_BASE = 5.0    # segundos; dobra a cada tentativa
 ESPERA_MAX = 60.0
+# (conectar, esperar o proximo byte). Eram 180 s por tentativa: com cinco
+# tentativas em dois arquivos, a espera podia passar dos 20 minutos do job, que
+# morreria antes de registrar a falha e publicar o aviso. No run #204
+# (25/12/2026) so a primeira planilha gastou 12min20s sem conseguir conectar.
+TIMEOUT = (10, 45)
 JITTER = 0.25        # +/- 25%, para dois crons nao baterem no mesmo segundo
 
 
@@ -180,7 +185,7 @@ def espera_da_tentativa(n: int, aleatorio=random.random) -> float:
 
 
 def baixar(url: str, minimo: int = 5000, tentativas: int = TENTATIVAS,
-           timeout: int = 180, dormir=time.sleep, aleatorio=random.random) -> bytes:
+           timeout=TIMEOUT, dormir=time.sleep, aleatorio=random.random) -> bytes:
     """Baixa com retry, distinguindo origem indisponivel de resposta ruim.
 
     - erro de rede ou HTTP 5xx -> `FonteIndisponivel`: a origem nao respondeu,

@@ -50,7 +50,11 @@ def _ler(out_dir: Path) -> dict | None:
 
 
 def registrar_falha(out_dir: Path, fonte: str, erro: str) -> dict:
-    """Soma mais uma falha consecutiva e grava o estado. Devolve o estado.
+    """Conta mais um DIA de falha e grava o estado. Devolve o estado.
+
+    Uma vez por dia, e nao por execucao: todo merge em scripts/ dispara uma
+    coleta, e tres merges numa tarde de origem fora do ar viravam "3 dias
+    seguidos", com job vermelho e e-mail de falha.
 
     `desde` e a data da PRIMEIRA falha da sequencia: e o que responde "ha
     quanto tempo o painel esta sem coleta", que e a pergunta do leitor. Nao
@@ -59,10 +63,12 @@ def registrar_falha(out_dir: Path, fonte: str, erro: str) -> dict:
     anda quando o CONTEUDO muda, nao quando a coleta roda.
     """
     antes = _ler(out_dir) or {}
+    hoje = hoje_br().isoformat()
+    mesmo_dia = antes.get("ultima_tentativa", "")[:10] == hoje
     estado = {
         "ultima_tentativa": agora_br().isoformat(timespec="seconds"),
-        "desde": antes.get("desde") or hoje_br().isoformat(),
-        "falhas_consecutivas": int(antes.get("falhas_consecutivas", 0)) + 1,
+        "desde": antes.get("desde") or hoje,
+        "falhas_consecutivas": int(antes.get("falhas_consecutivas", 0)) + (not mesmo_dia),
         "fonte": fonte,
         "erro": erro[:300],
     }
@@ -92,21 +98,20 @@ def alerta(estado: dict, ultima_semana: str | None = None) -> dict:
     """Alerta no schema unico do projeto (invariante 4)."""
     n = estado["falhas_consecutivas"]
     desde = fmt_data(estado["desde"])
-    dias = "1 dia" if n == 1 else f"{n} dias"
+    dias = "1 dia" if n == 1 else f"{n} dias seguidos"
     texto = (
-        f"Nao foi possivel baixar o arquivo da ANP em {dias} seguido(s), "
-        f"desde {desde}. O painel segue mostrando a ultima coleta bem sucedida"
+        f"Não foi possível baixar o arquivo da ANP desde "
+        f"{desde} ({dias}). O painel segue mostrando a última coleta bem-sucedida"
     )
     if ultima_semana:
-        texto += f" (semana ate {fmt_data(ultima_semana)})"
+        texto += f" (semana até {fmt_data(ultima_semana)})"
     texto += (
-        f". Ultimo erro: {estado['erro']}. "
-        "Enquanto isto durar, nenhum numero desta pagina e novo."
+        ". Enquanto isto durar, nenhum número desta página é novo."
     )
     if nivel(estado) == "erro":
         texto += (
-            " Tres dias ou mais deixa de ser oscilacao da origem: confira se a "
-            "URL mudou de lugar e se a ANP nao passou a recusar o runner."
+            " Três dias ou mais deixa de ser oscilação da origem: confira se a "
+            "URL mudou de lugar e se a ANP não passou a recusar o servidor do GitHub."
         )
     return {
         "nivel": nivel(estado), "codigo": "fonte_indisponivel",

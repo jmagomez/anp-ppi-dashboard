@@ -20,6 +20,7 @@ import hashlib
 import io
 import json
 import re
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -301,13 +302,13 @@ def main() -> int:
             "codigo": "defasagem_indisponivel" if indisponivel else "defasagem_falhou",
             "produto": None, "label": None,
             "texto": (
-                "A planilha de produtores da ANP nao respondeu nesta execucao, "
-                "entao a defasagem nao foi recalculada. O PPI acima e desta "
-                "coleta; a defasagem e da anterior."
+                "A planilha de produtores da ANP não respondeu nesta execução, "
+                "então a defasagem não foi recalculada. O PPI desta página é "
+                "desta coleta; a defasagem é da anterior."
                 if indisponivel else
-                f"O calculo da defasagem falhou ({type(exc).__name__}: "
-                f"{str(exc)[:160]}). Os numeros de defasagem desta pagina sao "
-                "da execucao anterior."
+                f"O cálculo da defasagem falhou ({type(exc).__name__}: "
+                f"{str(exc)[:160]}). Os números de defasagem desta página são "
+                "da execução anterior."
             ),
         }]
 
@@ -321,4 +322,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Sem isto o log do Actions fica em branco ate o fim, justamente quando a
+    # origem demora e alguem quer saber em que tentativa a coleta esta.
+    sys.stdout.reconfigure(line_buffering=True)
     raise SystemExit(main())
