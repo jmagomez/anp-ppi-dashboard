@@ -15,15 +15,20 @@
 <style>
 :root{
   --bg:#0A0E14; --panel:#111823; --panel2:#0D131C; --line:#1D2733;
-  --txt:#E9EFF7; --muted:#93A3B8; --dim:#5E7089;
-  --up:#F2685C; --down:#35C48F; --warn:#E0A93B; --grid:rgba(147,163,184,.12);
+  --txt:#E9EFF7; --muted:#93A3B8; --dim:#8494AC;
+  --up:#F57F74; --down:#35C48F; --warn:#E0A93B; --grid:rgba(147,163,184,.12);
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
   --gasolina:#F2B441; --diesel:#4FA8F5; --qav:#A98BF0; --glp:#35C48F;
   --accent:var(--gasolina);
 }
 [data-theme="light"]{
   --bg:#F6F8FB; --panel:#FFFFFF; --panel2:#FBFCFE; --line:#E2E8F0;
-  --txt:#0F1B2D; --muted:#5A6B80; --dim:#8A9AAE; --warn:#B07A10;
+  /* Contraste conferido contra o fundo de cada uso, inclusive a etiqueta que
+     leva a propria cor a 22%. Sem --up/--down aqui, o tema claro herdava o
+     verde e o vermelho do escuro: os numeros da defasagem ficavam em 1,9 a
+     3:1, e o minimo AA e 4,5. */
+  --txt:#0F1B2D; --muted:#4C5C70; --dim:#5F7086;
+  --up:#A93226; --down:#0C6A49; --warn:#7D5406;
   --grid:rgba(15,27,45,.08);
   --shadow:0 1px 2px rgba(15,27,45,.06), 0 8px 24px -14px rgba(15,27,45,.25);
 }
