@@ -100,19 +100,18 @@ def alerta(estado: dict, ultima_semana: str | None = None) -> dict:
     desde = fmt_data(estado["desde"])
     dias = "1 dia" if n == 1 else f"{n} dias seguidos"
     texto = (
-        f"Não foi possível baixar o arquivo da ANP em {dias}, "
-        f"desde {desde}. O painel segue mostrando a última coleta bem-sucedida"
+        f"Não foi possível baixar o arquivo da ANP desde "
+        f"{desde} ({dias}). O painel segue mostrando a última coleta bem-sucedida"
     )
     if ultima_semana:
         texto += f" (semana até {fmt_data(ultima_semana)})"
     texto += (
-        f". Último erro: {estado['erro']}. "
-        "Enquanto isto durar, nenhum número desta página é novo."
+        ". Enquanto isto durar, nenhum número desta página é novo."
     )
     if nivel(estado) == "erro":
         texto += (
             " Três dias ou mais deixa de ser oscilação da origem: confira se a "
-            "URL mudou de lugar e se a ANP não passou a recusar o runner."
+            "URL mudou de lugar e se a ANP não passou a recusar o servidor do GitHub."
         )
     return {
         "nivel": nivel(estado), "codigo": "fonte_indisponivel",

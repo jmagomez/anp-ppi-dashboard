@@ -183,7 +183,7 @@ def test_varias_falhas_no_mesmo_dia_contam_um_dia(tmp_path):
         e = coleta.registrar_falha(tmp_path, "http://x", "reset")
     assert e["falhas_consecutivas"] == 1
     assert coleta.nivel(e) == "aviso"
-    assert "em 1 dia, desde" in coleta.alerta(e)["texto"]
+    assert "(1 dia)" in coleta.alerta(e)["texto"]
 
 
 def test_falhas_seguidas_somam_e_preservam_o_desde(tmp_path):
@@ -222,6 +222,9 @@ def test_alerta_diz_a_semana_que_ficou_na_tela(tmp_path):
     assert a["codigo"] == "fonte_indisponivel"
     assert a["nivel"] == "aviso"
     assert "13/11/2026" in a["texto"]
+    # A excecao crua, em ingles e truncada, ia parar no painel (run #204).
+    assert "reset by peer" not in a["texto"]
+    assert e["erro"] == "reset by peer"
     assert "nenhum número desta página é novo" in a["texto"]
 
 

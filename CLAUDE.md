@@ -188,10 +188,12 @@ em vez de falhar.
   rodou com UA de Chrome, `Referer` e `Accept-Language` e tomou o mesmo
   `ConnectionResetError(104)` nas cinco tentativas. A hipótese do User-Agent está
   **testada e refutada**: não gaste tempo refinando cabeçalho.
-- **O pior caso da espera tem de caber no `timeout-minutes`.** Com 180 s por tentativa, uma
-  origem que aceita a conexão e não responde levava o job além dos 20 minutos: ele morria
-  antes de gravar a falha, e o painel não avisava nada. Visto em 25/12/2026, no run #204.
-  Quem mexer em `TIMEOUT` ou `TENTATIVAS` tem um teste que faz essa conta.
+- **O pior caso da espera tem de caber no `timeout-minutes`.** Com 180 s por tentativa, as
+  duas planilhas somadas podiam passar dos 20 minutos do job, que morreria antes de gravar a
+  falha e avisar. No run #204 (25/12/2026) a ANP não aceitou conexão e só a primeira planilha
+  consumiu 12min20s. Quem mexer em `TIMEOUT` ou `TENTATIVAS` tem um teste que faz essa conta.
+- **Erro técnico não vai para a tela.** O alerta do painel trazia a exceção do `requests`, em
+  inglês e cortada no meio. O detalhe fica em `coleta.json` e no log do Actions.
 - **Não existe espelho do PPI.** Levantamento de 23/11/2026, registrado aqui para
   ninguém refazer a busca:
 
