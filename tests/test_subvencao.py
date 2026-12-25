@@ -54,7 +54,9 @@ class TestValores:
         ("2026-09-14", None),    # muda em 16/09, quarta-feira
         ("2026-09-21", 2.12),
         ("2026-12-21", 2.12),
-        ("2026-12-28", None),    # prorrogacao ainda nao registrada
+        ("2026-12-28", 2.12),    # Portaria MF 3.832/2026, ate 25/01/2027
+        ("2027-01-18", 2.12),
+        ("2027-01-25", None),    # vence na segunda-feira: semana mista
     ])
     def test_valor_da_semana(self, subv, semana, esperado):
         assert d.subvencao(subv, "diesel", semana) == esperado
@@ -148,7 +150,7 @@ class TestSerieComSubvencao:
 
 
 class TestAlertas:
-    @pytest.mark.parametrize("hoje, n", [("2026-12-11", 0), ("2026-12-12", 1), ("2027-01-10", 1)])
+    @pytest.mark.parametrize("hoje, n", [("2027-01-08", 0), ("2027-01-09", 1), ("2027-02-07", 1)])
     def test_avisa_o_vencimento_da_portaria(self, subv, hoje, n):
         dados = {"diesel": {"label": "Diesel A S10"}}
         assert len(d.alertas_subvencao(dados, subv, date.fromisoformat(hoje))) == n
