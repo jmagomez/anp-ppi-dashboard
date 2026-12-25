@@ -662,14 +662,18 @@ def write_outputs(data: dict, trib: dict, out_dir: Path, resumo: dict | None = N
 
 
 def run(products: dict, out_dir: Path) -> list:
-    """Executado pelo build principal. Nunca levanta excecao.
+    """Executado pelo build principal.
+
+    Se algo falhar, grava o diagnostico e LEVANTA: quem publica o alerta de
+    defasagem parada e o build_data. Ate 25/12/2026 a excecao morria aqui, a
+    funcao devolvia lista vazia e a defasagem velha ficava no ar sem aviso.
 
     Devolve a lista de alertas de cobertura de aliquota, que quem publica e o
     qualidade.py. Escreve defasagem.json (serie + conferencia) e
     diagnostico.json (rastro da extracao, para quem for investigar).
     """
     diag = {"source_file": PPIDP_URL, "source_page": PPIDP_PAGE}
-    alertas = []
+    alertas, falha = [], None
     try:
         trib = carregar_tributos()
         subv = carregar_subvencoes()
@@ -715,11 +719,13 @@ def run(products: dict, out_dir: Path) -> list:
                 else:
                     print(f"[ppidp] {k:<9} {c['status']}")
         else:
-            diag["error"] = "nenhum produto pareado"
-            print("[ppidp] nenhum produto pareado")
+            raise RuntimeError("nenhum produto pareado")
     except Exception as exc:  # noqa: BLE001
+        falha = exc
         diag["error"] = f"{type(exc).__name__}: {exc}"
         print(f"[ppidp] ERRO: {diag['error']}")
 
     escrever_json(out_dir / "diagnostico.json", diag, ignorar=())
+    if falha:
+        raise falha
     return alertas
