@@ -43,8 +43,8 @@
     {
       "produto": "diesel", "de": "2026-09-21", "ate": "2027-01-24", "valor": 2.12,
       "adicional_importador": 1.40,
-      "fonte": "R$ 1,12 da MP 1.363/2026 + R$ 1,00 da Portaria MF 2.813/2026 (15/09); desde 27/09, R$ 2,12 pela MP 1.391/2026 e Portarias MF 2.946, 3.181, 3.522 e 3.832/2026, a ultima (DOU extra de 24/12) por 30 dias a partir de 27/12/2026",
-      "_obs": "O adicional de R$ 1,40/l do importador (Portaria MF 3.082/2026) valeu so de 13/10 a 12/11/2026. A Portaria 3.832 vai ate 25/01/2027, segunda-feira: essa semana seria mista, entao a faixa para no domingo anterior. O in.gov.br nao permite leitura automatica; numero, valor, inicio e prazo da 3.832 vieram da imprensa (Diario do Transporte, 24/12, e A Critica, 25/12/2026), nao do texto do DOU: https://www.in.gov.br/en/web/dou/-/portaria-mf-n-3.832-de-24-de-dezembro-de-2026-752659022"
+      "fonte": "R$ 1,12 da MP 1.363/2026 + R$ 1,00 da Portaria MF 2.813/2026 (15/09); desde 27/09, R$ 2,12 fixados pela Portaria MF 2.946/2026 (que deu nova redacao a 2.813), com base na MP 1.391/2026. Prorrogacoes por 30 dias, sem mudar o valor: Portarias MF 3.181 (27/10), 3.522 (27/11) e 3.832/2026 (DOU extra de 24/12, a partir de 27/12)",
+      "_obs": "O adicional de R$ 1,40/l do importador (Portaria MF 3.082/2026) valeu so de 13/10 a 12/11/2026. A Portaria 3.832 vai ate 25/01/2027, segunda-feira: essa semana seria mista, entao a faixa para no domingo anterior. O texto da 3.832 NAO traz os R$ 2,12: ele prorroga o valor unitario da Portaria 2.813 com a redacao da 2.946, e e la que o numero esta. Textos no DOU: https://www.in.gov.br/web/dou/-/portaria-mf-n-3.832-de-24-de-dezembro-de-2026-752659022 e https://www.in.gov.br/web/dou/-/portaria-mf-n-2.946-de-25-de-setembro-de-2026-734809664. O in.gov.br nao permite leitura automatica; a remissao foi lida no resumo dos dois atos pelo Atlas Publico"
     },
     {
       "produto": "gasolina", "de": "2026-05-25", "ate": "2026-09-06", "valor": 0.44,

@@ -276,6 +276,9 @@ em vez de falhar.
 - `scripts/subvencoes.json` guarda a subvenção do diesel e da gasolina por período. As portarias valem
   30 dias: quando sair a prorrogação, estenda o `ate` e atualize `verificado_em`. Sem isso
   a série com subvenção para, e a outra continua.
+- **A portaria que prorroga não repete o valor.** A 3.832/2026 só remete à Portaria 2.813, com
+  a redação da 2.946, e é nela que estão os R$ 2,12. Confira o valor no ato que o fixa e, na
+  prorrogação, se a remissão ainda é a mesma: remissão a outra portaria indica valor novo.
 - **A planilha de produtores traz semanas em que a média Brasil não fecha com as regiões**
   (`amostra_atipica`). Antes de explicar um salto por preço, tributo ou subvenção, olhe as
   colunas D a H do `.xls`. O salto de R$ 1,40 no diesel em maio parecia subvenção; a
