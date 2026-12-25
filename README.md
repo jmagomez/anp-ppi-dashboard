@@ -91,10 +91,9 @@ do **aplicado**, a alíquota mudou — corrija `scripts/tributos.json`.
 - A série de defasagem começa em **04/09/2023**, quando passa a valer o regime de alíquotas
   conferido. Semanas anteriores ficam de fora em vez de receberem um número calculado sobre
   base tributária incerta.
-- A alíquota do QAV a partir de **03/08/2026 é presumida**: a desoneração dos Decretos
-  12.924 e 12.991/2026 venceu em 31/07/2026 e não foi localizada prorrogação publicada, então
-  o valor volta ao estatutário do Decreto 5.059/2004 (R$ 0,0712/l) marcado com
-  `"presumido": true`. O dashboard e o e-mail avisam enquanto a presunção não for confirmada.
+- A alíquota do QAV voltou a **R$ 0,0712/l em 03/08/2026**, com o fim da desoneração dos
+  Decretos 12.924 e 12.991/2026 em 31/07. O valor foi confirmado em 21/12/2026 no texto
+  consolidado do Decreto 5.059/2004.
 - O preço de realização é a média ponderada de **todos os produtores e importadores** do país,
   não apenas da Petrobras.
 - A defasagem **não é margem nem lucro**: ignora custos logísticos, tributos estaduais e a
