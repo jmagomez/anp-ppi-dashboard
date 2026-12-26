@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T11:39:36-03:00",
+ "generated_at": "2026-12-26T13:41:56-03:00",
  "comparado_com": "2026-12-22T00:42:44-03:00",
  "limiares": {
   "variacao_aviso_pct": 20.0,
@@ -19,7 +19,7 @@
    "produto": "gasolina",
    "label": "Gasolina A",
    "nivel": "aviso",
-   "texto": "Gasolina A: a alíquota vigente expira em 31/12/2026, daqui a 6 dia(s). Confirme se houve prorrogação antes que as semanas comecem a sair da série."
+   "texto": "Gasolina A: a alíquota vigente expira em 31/12/2026, daqui a 5 dia(s). Confirme se houve prorrogação antes que as semanas comecem a sair da série."
   },
   {
    "nivel": "info",
