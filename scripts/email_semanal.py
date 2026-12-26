@@ -435,7 +435,7 @@ def enviar(assunto, texto, html, anexos):
     user = os.environ.get("SMTP_USER")
     senha = os.environ.get("SMTP_PASS")
     if not (host and user and senha):
-        print("[email] SMTP nao configurado; gerando apenas a previa.")
+        print("[email] SMTP não configurado; gerando apenas a previa.")
         return False
 
     porta = int(os.environ.get("SMTP_PORT", "587"))
@@ -485,7 +485,7 @@ def main() -> int:
     principal = next((l for l in linhas if l["defasagem_pct"] is not None), linhas[0])
     if principal["defasagem_pct"] is not None:
         assunto = (f"PPI ANP · {principal['titulo']} {pfmt(principal['defasagem_pct'])} "
-                   f"vs. paridade · PPI ate {dfmt(ppi['latest_week_end'])}")
+                   f"vs. paridade · PPI até {dfmt(ppi['latest_week_end'])}")
     else:
         assunto = f"PPI ANP · resumo da semana de {dfmt(ppi['latest_week_end'])}"
     if erros:
