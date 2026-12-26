@@ -124,3 +124,20 @@ class TestResumo:
         }
         defas = {"products": {"gasolina": {"estatistica": bloco(), "weeks": []}}}
         assert m.resumo(ppi, defas)[0]["estatistica"] is None
+
+    def test_rotulo_da_semana_sai_em_caixa_de_texto_corrido(self):
+        """A ANP escreve "14/12/2026 A 18/12/2026"; o leitor le " a "."""
+        semana = {"end": "2026-12-18", "label": "14/12/2026 A 18/12/2026"}
+        ppi = {
+            "order": ["gasolina"], "latest_week_end": "2026-12-18",
+            "products": {"gasolina": {
+                "title": "Gasolina A", "unit": "R$/litro",
+                "weeks": [{**semana, "v": [3.5]}],
+            }},
+        }
+        defas = {"products": {"gasolina": {"weeks": [
+            {**semana, "ppi": 3.5, "real": 2.21, "gap": -1.29, "gap_pct": -36.9},
+        ]}}}
+        saida = m.resumo(ppi, defas)[0]
+        assert saida["semana_ppi"] == "14/12/2026 a 18/12/2026"
+        assert saida["semana_def"] == "14/12/2026 a 18/12/2026"
