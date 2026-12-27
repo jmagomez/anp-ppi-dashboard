@@ -153,6 +153,11 @@ def fmt_data(iso) -> str:
     return date.fromisoformat(iso).strftime("%d/%m/%Y")
 
 
+def contar(n: int, singular: str, plural: str | None = None) -> str:
+    """1, "semana" -> "1 semana"; 27, "semana" -> "27 semanas". Evita "semana(s)" no texto que o leitor ve."""
+    return f"{n} {singular if n == 1 else (plural or singular + 's')}"
+
+
 def casas_da_unidade(unidade: str) -> int:
     return 4 if "litro" in (unidade or "").lower() else 2
 

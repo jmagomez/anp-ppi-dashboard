@@ -28,7 +28,7 @@ from pathlib import Path
 from statistics import median
 
 from comum import (
-    agora_br, escrever_json, fmt_data, fmt_num, fmt_pct, hoje_br, media,
+    agora_br, contar, escrever_json, fmt_data, fmt_num, fmt_pct, hoje_br, media,
 )
 
 # limiares
@@ -116,7 +116,7 @@ def checar_ppi(products: dict, anterior: dict | None, ach: Alertas,
         if dup:
             ach.erro(
                 "semana_duplicada", key, label,
-                f"{label}: semana(s) repetida(s) na série: "
+                f"{label}: {'semana repetida' if len(dup) == 1 else 'semanas repetidas'} na série: "
                 f"{', '.join(fmt_data(d) for d in dup[:5])}."
             )
 
@@ -131,16 +131,16 @@ def checar_ppi(products: dict, anterior: dict | None, ach: Alertas,
             ult = recentes[-1]
             ach.aviso(
                 "buraco_calendario", key, label,
-                f"{label}: {len(recentes)} intervalo(s) sem publicação no último ano; "
+                f"{label}: {contar(len(recentes), 'intervalo')} sem publicação no último ano; "
                 f"o mais recente entre {fmt_data(ult[0])} e {fmt_data(ult[1])} "
-                f"({ult[2]} semana(s) sem dado)."
+                f"({contar(ult[2], 'semana')} sem dado)."
             )
 
         negativos = sum(1 for w in weeks for v in w["v"] if v is not None and v <= 0)
         if negativos:
             ach.erro(
                 "valor_nao_positivo", key, label,
-                f"{label}: {negativos} valor(es) zerados ou negativos na série."
+                f"{label}: {contar(negativos, 'valor zerado ou negativo', 'valores zerados ou negativos')} na série."
             )
 
         # --- ultima semana ----------------------------------------------------
@@ -346,7 +346,7 @@ def run(products: dict, anterior: dict | None, out_dir: Path,
     }
     escrever_json(out_dir / "qualidade.json", payload)
 
-    print(f"[qualidade] {resumo['erro']} erro(s), {resumo['aviso']} aviso(s), "
+    print(f"[qualidade] {contar(resumo['erro'], 'erro')}, {contar(resumo['aviso'], 'aviso')}, "
           f"{resumo['info']} info")
     for i in ach.itens:
         if i["nivel"] != "info":
