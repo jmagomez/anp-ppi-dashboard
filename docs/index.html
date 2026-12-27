@@ -867,7 +867,7 @@ function renderCharts(){
       indexAxis:'y', responsive:true, maintainAspectRatio:false,
       plugins:{legend:{display:false},
         tooltip:{callbacks:{label:c=>` ${sinal(c.parsed.x)} · ${nfmt(gaps[c.dataIndex].v)} ${p.unit}`}}},
-      scales:{x:{grid:{color:cssVar('--grid')},ticks:{callback:v=>v.toFixed(1)+'%'}},
+      scales:{x:{grid:{color:cssVar('--grid')},ticks:{callback:v=>nfmt(v, Number.isInteger(v) ? 0 : 1)+'%'}},
               y:{grid:{display:false},ticks:{font:{size:10.5}}}}
     }
   });
@@ -885,7 +885,7 @@ function renderCharts(){
       responsive:true, maintainAspectRatio:false,
       plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${sinal(c.parsed.y)}`}}},
       scales:{x:{grid:{display:false},ticks:{maxTicksLimit:9}},
-              y:{grid:{color:cssVar('--grid')},ticks:{callback:v=>v.toFixed(1)+'%'}}}
+              y:{grid:{color:cssVar('--grid')},ticks:{callback:v=>nfmt(v, Number.isInteger(v) ? 0 : 1)+'%'}}}
     }
   });
 
