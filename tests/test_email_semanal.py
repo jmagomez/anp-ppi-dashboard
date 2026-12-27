@@ -29,7 +29,7 @@ def bloco(**kw):
         "persistencia": {"sinal": "abaixo", "semanas": 24, "recorde": 24,
                          "e_recorde": True},
         "media_por_janela": {}, "meia_vida_semanas": 5.5,
-        "leitura": "24 semana(s) seguidas abaixo da paridade.",
+        "leitura": "24 semanas seguidas abaixo da paridade.",
     }
     base.update(kw)
     return base
@@ -83,7 +83,7 @@ class TestDestaques:
 class TestRender:
     def test_texto_traz_a_leitura_pronta_do_artefato(self):
         txt = m.render_texto([linha(estatistica=bloco())], [], [], [], "x", "y")
-        assert "Histórico ......... 24 semana(s) seguidas abaixo da paridade." in txt
+        assert "Histórico ......... 24 semanas seguidas abaixo da paridade." in txt
 
     def test_texto_sem_bloco_nao_ganha_linha_de_historico(self):
         txt = m.render_texto([linha()], [], [], [], "x", "y")
@@ -91,7 +91,7 @@ class TestRender:
 
     def test_html_traz_a_leitura_e_sobrevive_a_ausencia_dela(self):
         html = m.render_html([linha(estatistica=bloco())], [], [], [], "x", "y")
-        assert "24 semana(s) seguidas abaixo da paridade." in html
+        assert "24 semanas seguidas abaixo da paridade." in html
         assert "<b>Histórico:</b>" in html
         assert m._leitura_html(linha(), "#000") == ""
 

@@ -192,7 +192,7 @@ class TestResumo:
         p = {"unit": "R$/litro", "weeks": semanas([5, -1, -2, -3])}
         p["estatistica"] = e.resumir(p)
         texto = e.frase(p)
-        assert "3 semana(s) seguidas abaixo da paridade" in texto
+        assert "3 semanas seguidas abaixo da paridade" in texto
         assert "maior sequência da série" in texto
 
     def test_frase_em_portugues_com_numero_brasileiro(self):
@@ -221,7 +221,7 @@ class TestLeituraNoArtefato:
         produto = {"unit": "R$/litro", "weeks": semanas([-10.0] * 12)}
         e.aplicar({"products": {"gasolina": produto}})
         assert produto["estatistica"]["leitura"] == e.frase(produto)
-        assert "12 semana(s) seguidas abaixo da paridade" in produto["estatistica"]["leitura"]
+        assert "12 semanas seguidas abaixo da paridade" in produto["estatistica"]["leitura"]
 
     def test_produto_sem_semana_valida_nao_ganha_bloco(self):
         produto = {"unit": "R$/litro", "weeks": [{"end": "2023-09-08", "gap_pct": None}]}

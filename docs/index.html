@@ -611,6 +611,7 @@ function renderCabecalho(){
 }
 
 /* ------------------------- qualidade ------------------------- */
+const contar = (n, s) => `${n} ${s}${n === 1 ? '' : 's'}`;
 function renderQualidade(){
   const card = $('#card-qual');
   const itens = (QUAL && QUAL.alertas) ? QUAL.alertas : [];
@@ -618,7 +619,7 @@ function renderQualidade(){
   card.hidden = false;
   const r = QUAL.resumo || {};
   $('#qual-hint').textContent =
-    `${r.erro||0} erro(s), ${r.aviso||0} aviso(s) e ${r.info||0} nota(s) — integridade do dado da ANP e cobertura de alíquotas.`;
+    `${contar(r.erro||0,'erro')}, ${contar(r.aviso||0,'aviso')} e ${contar(r.info||0,'nota')} — integridade do dado da ANP e cobertura de alíquotas.`;
   $('#qual').innerHTML = itens.map(a => `
     <div class="qi ${a.nivel}">
       <span class="tag">${a.nivel}</span>

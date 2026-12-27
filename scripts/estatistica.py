@@ -265,7 +265,7 @@ def frase(produto: dict) -> str | None:
         return None
     pers = e["persistencia"]
     lado = "abaixo da paridade" if pers["sinal"] == "abaixo" else "acima da paridade"
-    partes = [f"{pers['semanas']} semana(s) seguidas {lado}"]
+    partes = [f"{comum.contar(pers['semanas'], 'semana seguida', 'semanas seguidas')} {lado}"]
     if pers["e_recorde"]:
         partes.append("a maior sequência da série")
     if e["percentil"] is not None:
