@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-26T13:41:56-03:00",
+ "generated_at": "2026-12-27T10:14:59-03:00",
  "comparado_com": "2026-12-22T00:42:44-03:00",
  "limiares": {
   "variacao_aviso_pct": 20.0,
@@ -19,7 +19,7 @@
    "produto": "gasolina",
    "label": "Gasolina A",
    "nivel": "aviso",
-   "texto": "Gasolina A: a alíquota vigente expira em 31/12/2026, daqui a 5 dia(s). Confirme se houve prorrogação antes que as semanas comecem a sair da série."
+   "texto": "Gasolina A: a alíquota vigente expira em 31/12/2026, daqui a 4 dias. Confirme se houve prorrogação antes que as semanas comecem a sair da série."
   },
   {
    "nivel": "info",
@@ -33,14 +33,14 @@
    "produto": "gasolina",
    "label": "Gasolina A",
    "nivel": "info",
-   "texto": "Gasolina A: 1 semana(s) no meio da série ficam de fora por não haver alíquota única no período (07/09/2026 a 07/09/2026) — exclusão deliberada, não falta de dado."
+   "texto": "Gasolina A: 1 semana no meio da série fica de fora por não haver alíquota única no período (07/09/2026 a 07/09/2026) — exclusão deliberada, não falta de dado."
   },
   {
    "codigo": "cobertura_buraco",
    "produto": "qav",
    "label": "QAV",
    "nivel": "info",
-   "texto": "QAV: 1 semana(s) no meio da série ficam de fora por não haver alíquota única no período (06/04/2026 a 06/04/2026) — exclusão deliberada, não falta de dado."
+   "texto": "QAV: 1 semana no meio da série fica de fora por não haver alíquota única no período (06/04/2026 a 06/04/2026) — exclusão deliberada, não falta de dado."
   }
  ],
  "degraus": [
