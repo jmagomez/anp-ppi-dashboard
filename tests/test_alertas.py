@@ -87,3 +87,18 @@ class TestCoberturaDeAliquota:
         a = d.alertas_cobertura(prod, trib_vencido(), date(2026, 10, 18))
         assert [x["nivel"] for x in a] == ["info"]
         assert a[0]["codigo"] == "cobertura_buraco"
+
+
+def test_texto_do_leitor_nao_usa_plural_entre_parenteses():
+    """"5 dia(s)" e texto de programador; `comum.contar` escolhe a forma."""
+    import re
+    from pathlib import Path
+
+    from comum import contar
+    assert (contar(1, "dia"), contar(5, "dia"), contar(2, "valor", "valores")) == ("1 dia", "5 dias", "2 valores")
+    raiz = Path(__file__).resolve().parents[1]
+    for rel in ("scripts/qualidade.py", "scripts/defasagem.py", "scripts/estatistica.py",
+                "scripts/email_semanal.py", "docs/index.html"):
+        achado = re.search(r"\b(erro|aviso|nota|dia|semana|intervalo|valor)\((s|es)\)",
+                           (raiz / rel).read_text(encoding="utf-8"))
+        assert not achado, f"{rel}: {achado}"
