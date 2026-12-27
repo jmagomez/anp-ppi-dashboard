@@ -347,11 +347,13 @@ def alertas_cobertura(data: dict, trib: dict, hoje: date) -> list:
         # 4. Buraco no meio da serie: informativo, nao alarme.
         interior = cob.get("sem_faixa", 0) - n_rec
         if interior > 0 and cob.get("de"):
+            de, ate = fmt_data(cob["de"]), fmt_data(cob["ate"])
+            quando = f"semana de {de}" if de == ate else f"{de} a {ate}"
             avisos.append({
                 "codigo": "cobertura_buraco", "produto": key, "label": rotulo, "nivel": "info",
                 "texto": (f"{rotulo}: {contar(interior, 'semana')} no meio da série {'fica' if interior == 1 else 'ficam'} de fora "
-                          f"por não haver alíquota única no período ({fmt_data(cob['de'])} a "
-                          f"{fmt_data(cob['ate'])}) — exclusão deliberada, não falta de dado."),
+                          f"por não haver alíquota única no período ({quando}) — "
+                          "exclusão deliberada, não falta de dado."),
             })
     return avisos
 
