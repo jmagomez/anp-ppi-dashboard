@@ -537,9 +537,10 @@ function histMeia(e){
   return `${nfmt(e.meia_vida_semanas, 1)}<br><small>semanas</small>`;
 }
 
+// O corte e percentil <= 5 ou >= 95 (scripts/estatistica.py): extremo, mas nao o minimo nem o maximo da serie.
 function histExtremo(e){
-  if(e.extremo === 'minimo') return '<span class="ex min">mínimo</span>';
-  if(e.extremo === 'maximo') return '<span class="ex max">máximo</span>';
+  if(e.extremo === 'minimo') return '<span class="ex min" title="Entre as 5% de semanas mais negativas da série">5% mais baixos</span>';
+  if(e.extremo === 'maximo') return '<span class="ex max" title="Entre as 5% de semanas mais altas da série">5% mais altos</span>';
   return '';
 }
 
