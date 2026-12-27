@@ -46,7 +46,7 @@ import requests
 
 import estatistica
 from comum import (
-    HEADERS, agora_br, as_number, escrever_csv, escrever_json, fmt_data, hoje_br, norm,
+    HEADERS, agora_br, as_number, contar, escrever_csv, escrever_json, fmt_data, hoje_br, norm,
     semana_chave, baixar,
 )
 
@@ -300,7 +300,7 @@ def alertas_cobertura(data: dict, trib: dict, hoje: date) -> list:
         if n_rec:
             avisos.append({
                 "codigo": "cobertura_parada", "produto": key, "label": rotulo, "nivel": "erro",
-                "texto": (f"{rotulo}: {n_rec} semana(s) com dado da ANP não entraram na "
+                "texto": (f"{rotulo}: {contar(n_rec, 'semana')} com dado da ANP {'não entrou' if n_rec == 1 else 'não entraram'} na "
                           f"série por falta de alíquota em tributos.json "
                           f"({fmt_data(cob['recente_de'])} a {fmt_data(cob['recente_ate'])}). A defasagem "
                           f"parou em {fmt_data(p['weeks'][-1]['end'])} e só volta a andar quando "
@@ -324,8 +324,8 @@ def alertas_cobertura(data: dict, trib: dict, hoje: date) -> list:
             elif 0 <= faltam <= AVISO_VIGENCIA_DIAS:
                 avisos.append({
                     "codigo": "cobertura_a_vencer", "produto": key, "label": rotulo, "nivel": "aviso",
-                    "texto": (f"{rotulo}: a alíquota vigente expira em {fmt_data(ate)}, daqui a "
-                              f"{faltam} dia(s). Confirme se houve prorrogação antes "
+                    "texto": (f"{rotulo}: a alíquota vigente expira em {fmt_data(ate)}, "
+                              f"{'hoje' if faltam == 0 else 'daqui a ' + contar(faltam, 'dia')}. Confirme se houve prorrogação antes "
                               f"que as semanas comecem a sair da série."),
                 })
 
@@ -349,7 +349,7 @@ def alertas_cobertura(data: dict, trib: dict, hoje: date) -> list:
         if interior > 0 and cob.get("de"):
             avisos.append({
                 "codigo": "cobertura_buraco", "produto": key, "label": rotulo, "nivel": "info",
-                "texto": (f"{rotulo}: {interior} semana(s) no meio da série ficam de fora "
+                "texto": (f"{rotulo}: {contar(interior, 'semana')} no meio da série {'fica' if interior == 1 else 'ficam'} de fora "
                           f"por não haver alíquota única no período ({fmt_data(cob['de'])} a "
                           f"{fmt_data(cob['ate'])}) — exclusão deliberada, não falta de dado."),
             })
