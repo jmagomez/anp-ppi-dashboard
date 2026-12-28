@@ -1,31 +1,31 @@
 {
- "generated_at": "2026-12-22T00:42:44-03:00",
- "latest_week_end": "2026-12-18",
- "source_sha256": "416caecab133e9d7fdf7c52d76d904eec57c1d6d0d1235adc02ecbb0f589d53a",
+ "generated_at": "2026-12-28T18:14:49-03:00",
+ "latest_week_end": "2026-12-25",
+ "source_sha256": "878534f6a6bbc00f70386d74ebcbec290b543ec040fa3724bb550c9f30b1954f",
  "products": {
   "gasolina": {
-   "weeks": 424,
+   "weeks": 425,
    "locations": 16,
    "unit": "R$/litro",
-   "last_week": "14/12/2026 A 18/12/2026"
+   "last_week": "21/12/2026 A 25/12/2026"
   },
   "diesel": {
-   "weeks": 424,
+   "weeks": 425,
    "locations": 16,
    "unit": "R$/litro",
-   "last_week": "14/12/2026 A 18/12/2026"
+   "last_week": "21/12/2026 A 25/12/2026"
   },
   "qav": {
-   "weeks": 424,
+   "weeks": 425,
    "locations": 16,
    "unit": "R$/litro",
-   "last_week": "14/12/2026 A 18/12/2026"
+   "last_week": "21/12/2026 A 25/12/2026"
   },
   "glp": {
-   "weeks": 424,
+   "weeks": 425,
    "locations": 2,
    "unit": "R$/13kg",
-   "last_week": "14/12/2026 A 18/12/2026"
+   "last_week": "21/12/2026 A 25/12/2026"
   }
  }
 }
