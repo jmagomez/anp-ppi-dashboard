@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-28T18:15:00-03:00",
- "comparado_com": "2026-12-22T00:42:44-03:00",
+ "generated_at": "2026-12-29T01:34:54-03:00",
+ "comparado_com": "2026-12-28T18:14:49-03:00",
  "limiares": {
   "variacao_aviso_pct": 20.0,
   "variacao_erro_pct": 60.0,
@@ -11,7 +11,7 @@
  "resumo": {
   "erro": 0,
   "aviso": 1,
-  "info": 2
+  "info": 3
  },
  "alertas": [
   {
@@ -19,7 +19,14 @@
    "produto": "gasolina",
    "label": "Gasolina A",
    "nivel": "aviso",
-   "texto": "Gasolina A: a alíquota vigente expira em 31/12/2026, daqui a 3 dias. Confirme se houve prorrogação antes que as semanas comecem a sair da série."
+   "texto": "Gasolina A: a alíquota vigente expira em 31/12/2026, daqui a 2 dias. Confirme se houve prorrogação antes que as semanas comecem a sair da série."
+  },
+  {
+   "nivel": "info",
+   "codigo": "sem_semana_nova",
+   "produto": null,
+   "label": null,
+   "texto": "A ANP não publicou semana nova desde 25/12/2026 (todos os produtos). O painel segue mostrando a última semana disponível."
   },
   {
    "codigo": "cobertura_buraco",
