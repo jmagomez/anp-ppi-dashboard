@@ -74,8 +74,18 @@ class TestIntegridade:
         ach = q.Alertas()
         prods = {k: produto(label=k) for k in ("gasolina", "diesel", "qav", "glp")}
         anterior = {"products": {k: produto(label=k) for k in prods}}
-        q.checar_ppi(prods, anterior, ach, HOJE)
+        q.checar_ppi(prods, anterior, ach, date(2026, 9, 3))
         assert ach.codigos("info").count("sem_semana_nova") == 1
+        texto = next(a["texto"] for a in ach.itens if a["codigo"] == "sem_semana_nova")
+        assert "desde 21/08/2026" in texto and "terminou em 28/08/2026" in texto
+
+    @pytest.mark.parametrize("hoje", [HOJE, date(2026, 9, 2)])
+    def test_semana_dentro_do_prazo_nao_gera_nota(self, hoje):
+        # A semana de 28/08 so e cobrada depois de 02/09.
+        ach = q.Alertas()
+        prods = {"gasolina": produto()}
+        q.checar_ppi(prods, {"products": prods}, ach, hoje)
+        assert "sem_semana_nova" not in ach.codigos("info")
 
     def test_sem_execucao_anterior_nao_quebra(self):
         ach = q.Alertas()

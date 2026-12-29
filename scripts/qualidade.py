@@ -36,6 +36,7 @@ VAR_AVISO = 20.0        # % de variacao semanal da media que merece aviso
 VAR_ERRO = 60.0         # % que so pode ser erro de publicacao
 DESVIO_TERMINAL = 15.0  # % de desvio de um terminal contra a media da semana
 COBERTURA_MIN = 0.80    # fracao minima de terminais com dado na ultima semana
+PRAZO_PUBLICACAO = 5    # dias que a ANP costuma levar para publicar a semana encerrada
 JANELA_DEGRAU = 6       # semanas de cada lado na deteccao de degrau
 RESIDUO_ACUSA = 0.5     # |salto + d_taxa| / |d_taxa| abaixo disso acusa erro
 RESIDUO_INCONCLUSIVO = 2.0  # acima disso o mercado se moveu demais para concluir
@@ -185,14 +186,19 @@ def checar_ppi(products: dict, anterior: dict | None, ach: Alertas,
                         f"({fmt_num(ant_med, 4)} para {fmt_num(med, 4)})."
                     )
 
-    if parados:
+    # A coleta e diaria e a planilha, semanal: sem o prazo, a nota "nao publicou
+    # semana nova" saia em quase todo dia, inclusive antes de a semana seguinte
+    # terminar (29/12/2026, com a semana de 25/12 publicada na vespera).
+    fim = date.fromisoformat(parados[0][1]) if parados else None
+    if fim and (hoje - fim).days > 7 + PRAZO_PUBLICACAO:
         quando = fmt_data(parados[0][1])
+        seguinte = fmt_data((fim + timedelta(days=7)).isoformat())
         quais = "todos os produtos" if len(parados) == len(products) \
             else ", ".join(l for l, _ in parados)
         ach.info(
             "sem_semana_nova", None, None,
-            f"A ANP não publicou semana nova desde {quando} ({quais}). "
-            f"O painel segue mostrando a última semana disponível."
+            f"A ANP não publicou semana nova desde {quando} ({quais}); "
+            f"a seguinte terminou em {seguinte}. O painel segue mostrando a última semana disponível."
         )
 
 
