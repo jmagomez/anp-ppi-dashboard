@@ -151,6 +151,22 @@ class TestGasolina2026:
         assert d.deducao(d.carregar_tributos(CAMINHO), "gasolina", semana) == esperado
 
 
+class TestCbs2027:
+    """A CBS substitui PIS/Cofins em 01/03/2027, uma segunda-feira. Ate 29/12/2026
+    as faixas de QAV e GLP eram abertas e entrariam em marco com o imposto antigo,
+    sem aviso; as de gasolina e diesel ja tinham fim."""
+
+    def test_nenhuma_faixa_antiga_atravessa_o_inicio_da_cbs(self, cfg):
+        for f in cfg["faixas"]:
+            if f.get("ate") is None or f["ate"] >= "2027-03-01":
+                assert "CBS" in f["fonte"], f
+
+    @pytest.mark.parametrize("produto, esperado", [("qav", 0.0712), ("glp", 0.0)])
+    def test_ultima_semana_do_regime_antigo_continua_coberta(self, produto, esperado):
+        valor = d.deducao(d.carregar_tributos(CAMINHO), produto, "2027-02-22")
+        assert valor == pytest.approx(esperado)
+
+
 class TestReconferencia:
     def test_todo_produto_declara_quando_foi_conferido(self, cfg, por_produto):
         assert set(cfg["verificado_em"]) == set(por_produto)

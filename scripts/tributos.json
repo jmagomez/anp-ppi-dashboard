@@ -111,10 +111,11 @@
     {
       "produto": "glp",
       "de": "2023-09-04",
-      "ate": null,
+      "ate": "2027-02-28",
       "total": 0,
       "fonte": "A composicao de precos do GLP publicada pela ANP nao traz parcela federal",
-      "conferido": "4 semanas de 2026: tributo implicito entre -0,0002 e 0,0004"
+      "conferido": "4 semanas de 2026: tributo implicito entre -0,0002 e 0,0004",
+      "_obs": "Termina em 28/02/2027 porque a CBS comeca em 01/03/2027 e alcanca o GLP. Aberta, a faixa seguiria com imposto zero sem aviso. Ver CLAUDE.md, regra 8."
     },
     {
       "produto": "qav",
@@ -138,12 +139,12 @@
     {
       "produto": "qav",
       "de": "2026-08-03",
-      "ate": null,
+      "ate": "2027-02-28",
       "pis": 0.01269,
       "cofins": 0.05851,
       "cide": 0,
       "fonte": "Reversao ao Decreto 5.059/2004, art. 2o, IV, apos o fim do prazo do Decreto 12.991/2026 em 31/07/2026",
-      "_obs": "A desoneracao venceu em 31/07/2026 (sexta-feira) e nao foi localizada prorrogacao publicada ate 11/08/2026. Sem esta faixa o QAV sairia da serie. A faixa comeca em 03/08/2026, a primeira segunda-feira ja inteiramente fora do beneficio -- a semana de 27/07 a 31/07 fecha o regime anterior sem mistura. Confirmado na fonte primaria em 21/12/2026: a reversao ao estatutario se sustenta pelo proprio texto consolidado do decreto, e nao pelo teste de continuidade, que segue inconclusivo -- no periodo o preco se moveu cerca de sete vezes mais que a mudanca de aliquota, entao ele nao confirma nem desmente nada.",
+      "_obs": "A desoneracao venceu em 31/07/2026 (sexta-feira) e nao foi localizada prorrogacao publicada ate 11/08/2026. Sem esta faixa o QAV sairia da serie. A faixa comeca em 03/08/2026, a primeira segunda-feira ja inteiramente fora do beneficio -- a semana de 27/07 a 31/07 fecha o regime anterior sem mistura. Confirmado na fonte primaria em 21/12/2026: a reversao ao estatutario se sustenta pelo proprio texto consolidado do decreto, e nao pelo teste de continuidade, que segue inconclusivo -- no periodo o preco se moveu cerca de sete vezes mais que a mudanca de aliquota, entao ele nao confirma nem desmente nada. Termina em 28/02/2027 porque a CBS substitui PIS/Cofins em 01/03/2027; ver CLAUDE.md, regra 8.",
       "conferido": "21/12/2026, texto consolidado do Decreto 5.059/2004 no Planalto: o art. 1o, par. 2o -- redacao do Decreto 12.991/2026 -- fixa o coeficiente 0,99987 para o QAV de 08/04/2026 ATE 31/07/2026, e nenhum ato posterior o alterou. Os decretos de 2026 seguintes (13.116, 13.134, 13.159 e 13.200, este de 09/12/2026) mexem no par. 3o, que trata das gasolinas, e o 13.200 exclui expressamente a gasolina de aviacao. Vencido o prazo, vale o art. 2o, IV: R$ 12,69 de PIS/Pasep e R$ 58,51 de Cofins por metro cubico, isto e, exatamente os 0,01269 + 0,05851 = 0,0712 R$/l usados aqui."
     }
   ]
