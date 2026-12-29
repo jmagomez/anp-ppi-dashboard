@@ -1,7 +1,7 @@
 {
  "source_file": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/ppidp/precos-medios-ponderados-semanais-2013.xls",
  "source_page": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-de-produtores-e-importadores-de-derivados-de-petroleo-e-biodiesel",
- "linhas": 11693,
+ "linhas": 11706,
  "produtos_encontrados": [
   "Asfalto Diluído de Petróleo de Cura Média 30 (R$/kg)",
   "Asfalto Diluído de Petróleo de Cura Rápida 250 (R$/kg)",
@@ -29,7 +29,7 @@
   "gasolina": {
    "status": "ok",
    "produto": "Gasolina A Comum (R$/litro)",
-   "semanas": 170,
+   "semanas": 171,
    "semanas_sem_cobertura": 253,
    "semanas_sem_faixa": 1,
    "semanas_amostra_atipica": 13,
@@ -40,15 +40,15 @@
     "ate": "2026-09-07",
     "vigencia_ate": "2026-12-31"
    },
-   "ultima": "2026-12-11",
-   "ppi": 3.584929,
-   "realizacao": 3.22975,
-   "defasagem_pct": -9.9076
+   "ultima": "2026-12-18",
+   "ppi": 3.550549,
+   "realizacao": 3.11755,
+   "defasagem_pct": -12.1953
   },
   "diesel": {
    "status": "ok",
    "produto": "Óleo Diesel S-10 (R$/litro)",
-   "semanas": 171,
+   "semanas": 172,
    "semanas_sem_cobertura": 252,
    "semanas_sem_faixa": 0,
    "semanas_amostra_atipica": 18,
@@ -57,15 +57,15 @@
     "sem_faixa_recente": 0,
     "vigencia_ate": "2027-02-28"
    },
-   "ultima": "2026-12-11",
-   "ppi": 5.599476,
-   "realizacao": 3.42528,
-   "defasagem_pct": -38.8286
+   "ultima": "2026-12-18",
+   "ppi": 5.379949,
+   "realizacao": 3.36788,
+   "defasagem_pct": -37.3994
   },
   "qav": {
    "status": "ok",
    "produto": "Querosene de Aviação - QAV (R$/litro)",
-   "semanas": 170,
+   "semanas": 171,
    "semanas_sem_cobertura": 253,
    "semanas_sem_faixa": 1,
    "semanas_amostra_atipica": 0,
@@ -76,15 +76,15 @@
     "ate": "2026-04-06",
     "vigencia_ate": "2027-02-28"
    },
-   "ultima": "2026-12-11",
-   "ppi": 5.572043,
-   "realizacao": 6.41322,
-   "defasagem_pct": 15.0964
+   "ultima": "2026-12-18",
+   "ppi": 5.336679,
+   "realizacao": 7.08065,
+   "defasagem_pct": 32.679
   },
   "glp": {
    "status": "ok",
    "produto": "Gás Liquefeito de Petróleo - GLP (R$/kg)",
-   "semanas": 171,
+   "semanas": 172,
    "semanas_sem_cobertura": 252,
    "semanas_sem_faixa": 0,
    "semanas_amostra_atipica": 0,
@@ -93,10 +93,10 @@
     "sem_faixa_recente": 0,
     "vigencia_ate": "2027-02-28"
    },
-   "ultima": "2026-12-11",
-   "ppi": 60.463,
-   "realizacao": 37.04883,
-   "defasagem_pct": -38.7248
+   "ultima": "2026-12-18",
+   "ppi": 57.083,
+   "realizacao": 37.01672,
+   "defasagem_pct": -35.1528
   }
  },
  "validacao_sintese": {
