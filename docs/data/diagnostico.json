@@ -73,7 +73,8 @@
     "sem_faixa": 1,
     "sem_faixa_recente": 0,
     "de": "2026-04-06",
-    "ate": "2026-04-06"
+    "ate": "2026-04-06",
+    "vigencia_ate": "2027-02-28"
    },
    "ultima": "2026-12-11",
    "ppi": 5.572043,
@@ -89,7 +90,8 @@
    "semanas_amostra_atipica": 0,
    "cobertura": {
     "sem_faixa": 0,
-    "sem_faixa_recente": 0
+    "sem_faixa_recente": 0,
+    "vigencia_ate": "2027-02-28"
    },
    "ultima": "2026-12-11",
    "ppi": 60.463,
