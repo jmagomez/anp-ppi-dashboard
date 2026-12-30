@@ -89,6 +89,31 @@ class TestCoberturaDeAliquota:
         assert a[0]["codigo"] == "cobertura_buraco"
 
 
+class TestSaltoDoQav:
+    """14 a 18/12/2026: realizacao de 6,41 para 7,08 no meio do mes, com a Petrobras
+    tendo reajustado so 0,8% em 01/12. Virou a maior defasagem da serie sem ressalva."""
+
+    @staticmethod
+    def dados(*semanas):
+        return {"qav": {"label": "QAV", "weeks": [{"end": e, "real": r} for e, r in semanas]}}
+
+    def test_salto_no_meio_do_mes_avisa(self):
+        a = d.alertas_salto_qav(self.dados(("2026-12-11", 6.41322), ("2026-12-18", 7.08065)))
+        assert [set(x) for x in a] == [CHAVES] and a[0]["nivel"] == "aviso"
+        assert "subiu 10,4%" in a[0]["texto"] and "18/12/2026" in a[0]["texto"]
+
+    def test_reajuste_na_virada_do_mes_nao_avisa(self):
+        # 01/09/2026 caiu na semana; 01/05/2026, na sexta da semana anterior.
+        for par in ((("2026-08-28", 4.93434), ("2026-09-04", 5.52534)),
+                    (("2026-05-01", 5.99495), ("2026-05-08", 6.65412))):
+            assert d.alertas_salto_qav(self.dados(*par)) == []
+
+    def test_variacao_normal_e_falta_de_dado_nao_avisam(self):
+        assert d.alertas_salto_qav(self.dados(("2025-01-24", 4.0), ("2025-01-31", 4.176))) == []
+        assert d.alertas_salto_qav(self.dados(("2026-12-18", 7.0))) == []
+        assert d.alertas_salto_qav({}) == []
+
+
 def test_texto_do_leitor_nao_usa_plural_entre_parenteses():
     """"5 dia(s)" e texto de programador; `comum.contar` escolhe a forma."""
     import re

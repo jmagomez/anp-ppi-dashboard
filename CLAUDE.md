@@ -298,6 +298,10 @@ em vez de falhar.
   (`amostra_atipica`). Antes de explicar um salto por preço, tributo ou subvenção, olhe as
   colunas D a H do `.xls`. O salto de R$ 1,40 no diesel em maio parecia subvenção; a
   gasolina, então sem subvenção, saltou igual na mesma semana.
+- **O QAV é reajustado no dia 1º de cada mês**, então salto no meio do mês não é reajuste
+  (`salto_qav`, 8%). Em 103 pares de semanas sem dia 1º, até 11/12/2026, a maior variação foi
+  4,4%; na semana de 14 a 18/12/2026 foi 10,4%, com causa desconhecida. O alerta só avisa: o
+  dado da ANP fica na série.
 
 ---
 

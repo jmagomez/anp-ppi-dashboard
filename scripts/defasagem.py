@@ -39,15 +39,15 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import requests
 
 import estatistica
 from comum import (
-    HEADERS, agora_br, as_number, contar, escrever_csv, escrever_json, fmt_data, hoje_br, norm,
-    semana_chave, baixar,
+    HEADERS, agora_br, as_number, contar, escrever_csv, escrever_json, fmt_data, fmt_num, hoje_br,
+    norm, semana_chave, baixar,
 )
 
 PPIDP_URL = (
@@ -96,6 +96,12 @@ RECONFERIR_DIAS = 35
 AMOSTRA_PRODUTOS = ("gasolina", "diesel")
 AMOSTRA_LIMITE = 1.20
 AMOSTRA_VIZINHAS = 2
+
+# O QAV tem outra checagem. A Petrobras o reajusta no dia 1o de cada mes; fora da
+# virada o preco quase nao anda: de set/2023 a 11/12/2026, em 103 pares de semanas
+# sem dia 1o no meio, a maior variacao foi 4,4%. Na semana de 14 a 18/12/2026 foi
+# 10,4%, com reajuste de so 0,8% no mes, e virou a maior defasagem da serie.
+QAV_SALTO = 0.08
 
 # As portarias da subvencao valem 30 dias; avisar com 15 da tempo de conferir.
 AVISO_SUBVENCAO_DIAS = 15
@@ -227,6 +233,34 @@ def alertas_amostra(data: dict) -> list:
                           f"semana como preço."),
             })
     return avisos
+
+
+def alertas_salto_qav(data: dict) -> list:
+    """Avisa quando o QAV salta no meio do mes, o que o reajuste mensal nao explica.
+
+    So avisa: a causa nao e conhecida, entao o dado da ANP continua na serie.
+    """
+    p = data.get("qav")
+    if not p or len(p["weeks"]) < 2:
+        return []
+    antes, atual = p["weeks"][-2], p["weeks"][-1]
+    fim = date.fromisoformat(atual["end"])
+    dia = date.fromisoformat(antes["end"]) - timedelta(days=4)
+    while dia <= fim:
+        if dia.day == 1:
+            return []
+        dia += timedelta(days=1)
+    var = atual["real"] / antes["real"] - 1
+    if abs(var) < QAV_SALTO:
+        return []
+    return [{
+        "codigo": "salto_qav", "produto": "qav", "label": p["label"], "nivel": "aviso",
+        "texto": (f"{p['label']}: o preço de realização {'subiu' if var > 0 else 'caiu'} "
+                  f"{fmt_num(abs(var) * 100, 1)}% na semana encerrada em {fmt_data(atual['end'])}, no meio "
+                  f"do mês. A Petrobras reajusta o QAV no dia 1º, então o reajuste não explica a "
+                  f"variação: pode ser dado preliminar ou mudança em quem vendeu na semana. Leia "
+                  f"a defasagem dessa semana com cautela."),
+    }]
 
 
 def semanas_atipicas(brasil: dict, regioes: dict) -> set:
@@ -701,7 +735,8 @@ def run(products: dict, out_dir: Path) -> list:
 
         alertas = (alertas_cobertura(data, trib, hoje_br())
                    + alertas_subvencao(data, subv, hoje_br())
-                   + alertas_amostra(data))
+                   + alertas_amostra(data)
+                   + alertas_salto_qav(data))
         for a in alertas:
             print(f"[ppidp] {a['nivel'].upper()}: {a['texto']}")
 
