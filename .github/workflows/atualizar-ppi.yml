@@ -90,7 +90,12 @@ jobs:
               msg="chore(dados): atualiza PPI da ANP ($(TZ=America/Sao_Paulo date +%Y-%m-%d))"
             fi
             git commit -m "$msg"
-            git push
+            # Um merge na main durante a coleta recusa o push; sem isto, o dado do dia se perdia.
+            for tentativa in 1 2 3; do
+              git push && exit 0
+              git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || git rebase --abort || true
+            done
+            exit 1
           fi
 
       # Envia so no agendamento de segunda-feira e nas execucoes manuais.
