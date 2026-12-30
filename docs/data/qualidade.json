@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T09:38:00-03:00",
+ "generated_at": "2026-12-30T11:09:23-03:00",
  "comparado_com": "2026-12-28T18:14:49-03:00",
  "limiares": {
   "variacao_aviso_pct": 20.0,
@@ -10,7 +10,7 @@
  },
  "resumo": {
   "erro": 0,
-  "aviso": 1,
+  "aviso": 2,
   "info": 2
  },
  "alertas": [
@@ -19,7 +19,14 @@
    "produto": "gasolina",
    "label": "Gasolina A",
    "nivel": "aviso",
-   "texto": "Gasolina A: a alíquota vigente expira em 31/12/2026, daqui a 2 dias. Confirme se houve prorrogação antes que as semanas comecem a sair da série."
+   "texto": "Gasolina A: a alíquota vigente expira em 31/12/2026, daqui a 1 dia. Confirme se houve prorrogação antes que as semanas comecem a sair da série."
+  },
+  {
+   "codigo": "salto_qav",
+   "produto": "qav",
+   "label": "QAV",
+   "nivel": "aviso",
+   "texto": "QAV: o preço de realização subiu 10,4% na semana encerrada em 18/12/2026, no meio do mês. A Petrobras reajusta o QAV no dia 1º, então o reajuste não explica a variação: pode ser dado preliminar ou mudança em quem vendeu na semana. Leia a defasagem dessa semana com cautela."
   },
   {
    "codigo": "cobertura_buraco",
