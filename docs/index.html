@@ -291,10 +291,10 @@ footer div{margin-bottom:6px}
 
   <footer>
     <div><b>Fontes:</b> <a href="https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-de-paridade-de-importacao" target="_blank" rel="noopener">ANP — Preços de Paridade de Importação</a> e <a href="https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-de-produtores-e-importadores-de-derivados-de-petroleo-e-biodiesel" target="_blank" rel="noopener">ANP — Preços de produtores e importadores</a>.</div>
-    <div><b>As duas séries não andam juntas:</b> o PPI sai poucos dias depois do fim da semana e a planilha de produtores, cerca de dez dias depois. Por isso a defasagem é sempre de uma semana anterior à do PPI — cada bloco desta página diz a que semana se refere.</div>
+    <div><b>As duas séries não andam juntas:</b> o PPI sai poucos dias depois do fim da semana e a planilha de produtores, cerca de dez dias depois. Por isso a defasagem costuma ser de uma semana anterior à do PPI — cada bloco desta página diz a que semana se refere.</div>
     <div><b>PPI:</b> estimativa da ANP do custo de importação do produto colocado no terminal. A “média” é a média aritmética simples dos terminais com dado publicado na semana, não ponderada por volume — mesmo critério usado pela ANP na Síntese Semanal de Preços.</div>
     <div><b>Defasagem:</b> preço de realização menos PPI. Valor negativo indica preço interno abaixo da paridade de importação. Não é margem nem lucro: ignora custos logísticos, tributos estaduais e a estrutura comercial de cada agente.</div>
-    <div>Coleta automática todo dia às 8h (BRT); o resumo por e-mail sai às segundas às 20h. <a href="https://github.com/jmagomez/anp-ppi-dashboard" target="_blank" rel="noopener">Código e dados no GitHub</a>.</div>
+    <div>Coleta automática todo dia, programada para as 8h (Brasília), e resumo por e-mail às segundas, programado para as 20h. O GitHub costuma atrasar as duas em algumas horas. <a href="https://github.com/jmagomez/anp-ppi-dashboard" target="_blank" rel="noopener">Código e dados no GitHub</a>.</div>
   </footer>
 </div>
 
@@ -929,7 +929,7 @@ function renderMetodologia(){
          + `Síntese Semanal — o que por si só merece atenção.`;
   }else{
     const naoCobre = (v.sem_conferencia || []).length
-      ? ` Sem ponto de conferência para ${v.sem_conferencia.join(', ')}, porque a Síntese não cobre esse produto.`
+      ? ` Sem ponto de conferência para ${v.sem_conferencia.map(k => (DEF.products[k] || {}).label || k).join(', ')}, porque a Síntese não cobre esse produto.`
       : '';
     conf = `<b>Conferência.</b> A cada execução o resultado é comparado com os valores que a própria ANP `
          + `publica na <a href="${DEF.sintese_page || '#'}" target="_blank" rel="noopener">Síntese Semanal de Preços</a>. `
