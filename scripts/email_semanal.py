@@ -34,6 +34,7 @@ import os
 import smtplib
 import ssl
 import sys
+import time
 from datetime import date
 from email.message import EmailMessage
 from pathlib import Path
@@ -430,6 +431,41 @@ def render_html(linhas, alerts, erros, avisos, sem_ppi, sem_def):
 # --------------------------------------------------------------------------- #
 # envio
 # --------------------------------------------------------------------------- #
+ESPERA_ENTRE_TENTATIVAS_S = 60
+
+
+def _transitorio(exc, enviando):
+    """Vale tentar de novo sem risco de mandar o e-mail duas vezes?
+
+    4.x.x e "tente de novo" por definicao do SMTP. Queda de rede so conta antes
+    do envio: depois dele nao da para saber se o Gmail ja aceitou a mensagem.
+    """
+    if isinstance(exc, smtplib.SMTPResponseException):
+        return 400 <= exc.smtp_code < 500
+    if isinstance(exc, smtplib.SMTPRecipientsRefused):
+        return all(400 <= cod < 500 for cod, _ in exc.recipients.values())
+    return not enviando
+
+
+def _entregar(abrir, user, senha, msg):
+    """Duas tentativas. O cron so envia na segunda: um 451 passageiro do Gmail
+    (como o do portfolio-allocator em 11/12/2026) custaria a edicao da semana."""
+    for tentativa in (1, 2):
+        enviando = False
+        try:
+            with abrir() as s:
+                s.login(user, senha)
+                enviando = True
+                s.send_message(msg)
+            return
+        except OSError as exc:  # SMTPException e OSError
+            if tentativa == 2 or not _transitorio(exc, enviando):
+                raise
+            print(f"[email] recusa transitoria ({type(exc).__name__}: {exc}); "
+                  f"nova tentativa em {ESPERA_ENTRE_TENTATIVAS_S} s.", file=sys.stderr)
+            time.sleep(ESPERA_ENTRE_TENTATIVAS_S)
+
+
 def enviar(assunto, texto, html, anexos):
     host = os.environ.get("SMTP_HOST")
     user = os.environ.get("SMTP_USER")
@@ -455,16 +491,15 @@ def enviar(assunto, texto, html, anexos):
                                subtype="csv", filename=path.name)
 
     ctx = ssl.create_default_context()
-    if porta == 465:
-        with smtplib.SMTP_SSL(host, porta, context=ctx, timeout=60) as s:
-            s.login(user, senha)
-            s.send_message(msg)
-    else:
-        with smtplib.SMTP(host, porta, timeout=60) as s:
-            s.ehlo()
-            s.starttls(context=ctx)
-            s.login(user, senha)
-            s.send_message(msg)
+
+    def abrir():
+        if porta == 465:
+            return smtplib.SMTP_SSL(host, porta, context=ctx, timeout=60)
+        s = smtplib.SMTP(host, porta, timeout=60)
+        s.starttls(context=ctx)  # faz o EHLO antes e o repete depois
+        return s
+
+    _entregar(abrir, user, senha, msg)
     print(f"[email] enviado para {', '.join(destino)}")
     return True
 
