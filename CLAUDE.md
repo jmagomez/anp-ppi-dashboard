@@ -277,9 +277,9 @@ em vez de falhar.
    Decreto 5.059, art. 1º, § 1º, acabou em 31/05/2026, e desde 01/06 há R$ 0,3515/l. Leia o
    artigo que fixa a **alíquota**, não o que fixa o pagamento.
 8. **PIS/Cofins valem até 28/02/2027; a CBS começa em 01/03/2027** (liminar do STF,
-   homologação de 21/12/2026, sujeita ao plenário). A gasolina zerada vence antes, em
-   31/12/2026: sem decreto novo, volta ao art. 2º, I (R$ 0,7925 de PIS/Cofins + R$ 0,10 de
-   CIDE). Confirme no Planalto e só então crie a faixa. As faixas dos quatro produtos terminam
+   homologação de 21/12/2026, sujeita ao plenário). A gasolina vence antes: o
+   Decreto 13.226/2026 fixa R$ 0,10/l de PIS/Cofins e CIDE zero só até 31/01/2027. Sem decreto
+   novo, em 01/02 volta ao art. 2º, I (R$ 0,7925 de PIS/Cofins + R$ 0,10 de CIDE). Confirme no Planalto e só então crie a faixa. As faixas dos quatro produtos terminam
    até 28/02/2027; sem faixa nova, a série para em vez de sair com o imposto antigo. A tabela da
    CBS é a da Portaria MF 3.543/2026, com efeitos em 01/03/2027 e lida em segunda mão em
    29/12/2026: gasolina R$ 0,8404/l, diesel R$ 0,3771/l, QAV R$ 0,0826/l e GLP R$ 0,1840/kg.

@@ -39,10 +39,10 @@
     "depois de abrir o texto consolidado dos Decretos 5.059 e 5.060/2004."
   ],
   "verificado_em": {
-    "gasolina": "2026-12-23",
-    "diesel": "2026-12-23",
-    "qav": "2026-12-23",
-    "glp": "2026-12-23"
+    "gasolina": "2026-12-31",
+    "diesel": "2026-12-31",
+    "qav": "2026-12-31",
+    "glp": "2026-12-31"
   },
   "inicio_serie": "2023-09-04",
   "faixas": [
@@ -77,7 +77,18 @@
       "cide": 0,
       "fonte": "Decreto 5.059/2004, art. 1o, par. 3o, II, e Decreto 5.060/2004, art. 1o-A: PIS/Cofins e CIDE zerados de 10/10 a 31/12/2026 (Decretos 13.134, 13.159 e 13.200/2026)",
       "conferido": "23/12/2026, texto no Planalto dos Decretos 5.059/2004, 13.134/2026 e 13.200/2026",
-      "_obs": "10/10/2026 foi um sabado, entao nao ha semana mista. Esta faixa foi incluida com dois meses de atraso: ate 23/12/2026 a gasolina seguia com R$ 0,8925/l deduzidos de um preco que ja nao os continha, e a defasagem saiu exagerada nesse valor."
+      "_obs": "10/10/2026 foi um sabado, entao nao ha semana mista. Esta faixa foi incluida com dois meses de atraso: ate 23/12/2026 a gasolina seguia com R$ 0,8925/l deduzidos de um preco que ja nao os continha, e a defasagem saiu exagerada nesse valor. A semana de 28/12/2026 a 01/01/2027 fica nesta faixa: o imposto mudou em 01/01, sexta-feira e feriado nacional, entao os dias uteis da semana sao todos de aliquota zero. Mesmo que a sexta pesasse como um dia comum, o erro seria de R$ 0,02/l."
+    },
+    {
+      "produto": "gasolina",
+      "de": "2027-01-04",
+      "ate": "2027-01-31",
+      "pis": 0.01781,
+      "cofins": 0.08221,
+      "cide": 0,
+      "fonte": "Decreto 13.226/2026 (DOU de 31/12/2026): PIS R$ 17,81/m3 e Cofins R$ 82,21/m3 de 01/01 a 31/01/2027 (Decreto 5.059/2004, art. 1o, par. 3o, III, e art. 2o, par. 4o); CIDE zerada ate 31/01/2027 (Decreto 5.060/2004, art. 1o-A)",
+      "conferido": "31/12/2026, texto no Planalto do Decreto 13.226/2026 e consolidado dos Decretos 5.059 e 5.060/2004. O coeficiente 0,8738 reproduz os valores: 141,10 x 0,1262 = 17,81 e 651,40 x 0,1262 = 82,21",
+      "_obs": "31/01/2027 e um domingo, entao nao ha semana mista no fim. Sem decreto novo, desde 01/02/2027 vale o art. 2o, I (R$ 0,7925 de PIS/Cofins) mais R$ 0,10 de CIDE."
     },
     {
       "produto": "diesel",

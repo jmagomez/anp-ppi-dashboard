@@ -145,10 +145,13 @@ class TestGasolina2026:
         ("2026-10-05", 0.26),
         ("2026-10-12", 0.0),
         ("2026-12-28", 0.0),
-        ("2027-01-04", None),
+        ("2027-01-04", 0.10002),  # Decreto 13.226/2026
+        ("2027-01-25", 0.10002),
+        ("2027-02-01", None),
     ])
     def test_deducao_por_semana(self, semana, esperado):
-        assert d.deducao(d.carregar_tributos(CAMINHO), "gasolina", semana) == esperado
+        valor = d.deducao(d.carregar_tributos(CAMINHO), "gasolina", semana)
+        assert valor == (None if esperado is None else pytest.approx(esperado))
 
 
 class TestCbs2027:
