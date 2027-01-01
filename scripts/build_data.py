@@ -28,7 +28,7 @@ from openpyxl import load_workbook
 
 from comum import (
     FonteIndisponivel, agora_br, as_number, baixar, escrever_csv,
-    escrever_json, limpar, norm,
+    escrever_json, fmt_data, limpar, norm,
 )
 
 XLSX_URL = (
@@ -162,6 +162,43 @@ def parse_sheet(ws, key: str, fallback_label: str) -> dict:
 
 
 # --------------------------------------------------------------------------- #
+# comparação com a execução anterior
+# --------------------------------------------------------------------------- #
+# Encolhimento conferido na página da ANP: produto -> número de semanas aceito.
+# Sem registro aqui, a série maior, já publicada, continua no ar.
+SERIES_ACEITAS: dict[str, int] = {}
+
+
+def preservar_encolhidas(products: dict, anterior: dict | None) -> list[dict]:
+    """Troca a série que encolheu ou voltou no tempo pela já publicada. Devolve os alertas.
+
+    Antes a série truncada era gravada e só o alerta saía. Na coleta do dia
+    seguinte ela já era a "anterior", a comparação batia e o alerta sumia: o
+    painel ficava com a série cortada e sem aviso. Com a série boa preservada,
+    o alerta se repete até a ANP corrigir o arquivo ou alguém aceitar a mudança.
+    """
+    alertas = []
+    for key, p in products.items():
+        antes = ((anterior or {}).get("products") or {}).get(key)
+        if not antes or not antes.get("weeks"):
+            continue
+        n_antes, n_agora = len(antes["weeks"]), len(p["weeks"])
+        fim_antes, fim_agora = antes["weeks"][-1]["end"], p["weeks"][-1]["end"]
+        if (n_agora >= n_antes and fim_agora >= fim_antes) or SERIES_ACEITAS.get(key) == n_agora:
+            continue
+        products[key] = antes
+        alertas.append({
+            "nivel": "erro", "codigo": "serie_preservada", "produto": key, "label": p["label"],
+            "texto": (
+                f"{p['label']}: a planilha da ANP veio com {n_agora} semanas, até {fmt_data(fim_agora)}; "
+                f"a publicada tem {n_antes}, até {fmt_data(fim_antes)}. A série publicada foi mantida. "
+                "Se a mudança for real, registre o novo número em SERIES_ACEITAS (scripts/build_data.py)."
+            ),
+        })
+    return alertas
+
+
+# --------------------------------------------------------------------------- #
 # saídas
 # --------------------------------------------------------------------------- #
 def escrever_serie_longa(products: dict) -> bool:
@@ -253,6 +290,10 @@ def main() -> int:
     import coleta
     coleta.registrar_sucesso(OUT_DIR)
 
+    alertas_serie = preservar_encolhidas(products, anterior)
+    for a in alertas_serie:
+        print(f"[ppi] ERRO: {a['texto']}")
+
     latest = max(p["weeks"][-1]["end"] for p in products.values())
     carimbo = agora_br().isoformat(timespec="seconds")
 
@@ -314,7 +355,7 @@ def main() -> int:
 
     try:
         import qualidade
-        qualidade.run(products, anterior, OUT_DIR, alertas_defasagem)
+        qualidade.run(products, anterior, OUT_DIR, [*alertas_serie, *alertas_defasagem])
     except Exception as exc:  # noqa: BLE001
         print(f"[qualidade] etapa ignorada: {type(exc).__name__}: {exc}")
 
