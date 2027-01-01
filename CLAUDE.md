@@ -186,13 +186,15 @@ em vez de falhar.
 - **Falha de download no runner com a origem no ar é bloqueio de borda, não queda.**
   Sintoma: `ConnectionResetError(104)` em todas as tentativas, segundos de duração,
   dias seguidos. Antes de mexer no parser, confirme a URL pelo `web_fetch`: se ela
-  responde, o problema é o cliente, não o endereço. Daí os cabeçalhos de navegador
-  e o `Referer` em `comum.HEADERS` — e daí também o modo degradado, porque contra
+  responde, o problema é o cliente, não o endereço. Daí o modo degradado: contra
   bloqueio de IP nenhuma quantidade de paciência resolve.
 - **Cabeçalho de navegador não resolve bloqueio de borda.** O run #158 (24/11/2026)
   rodou com UA de Chrome, `Referer` e `Accept-Language` e tomou o mesmo
   `ConnectionResetError(104)` nas cinco tentativas. A hipótese do User-Agent está
-  **testada e refutada**: não gaste tempo refinando cabeçalho.
+  **testada e refutada**: não gaste tempo refinando cabeçalho. Desde 01/01/2027 a
+  coleta volta a se identificar como robô, com nome e endereço do projeto: a ANP
+  respondeu 200 a 6 de 6 pedidos do runner. Se voltar a recusar, não imite
+  navegador: o modo degradado segura o painel e o caminho é falar com a ANP.
 - **O pior caso da espera tem de caber no `timeout-minutes`.** Com 180 s por tentativa, as
   duas planilhas somadas podiam passar dos 20 minutos do job, que morreria antes de gravar a
   falha e avisar. No run #204 (25/12/2026) a ANP não aceitou conexão e só a primeira planilha
