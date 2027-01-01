@@ -141,3 +141,16 @@ class TestResumo:
         saida = m.resumo(ppi, defas)[0]
         assert saida["semana_ppi"] == "14/12/2026 a 18/12/2026"
         assert saida["semana_def"] == "14/12/2026 a 18/12/2026"
+
+
+def test_sem_ppi_a_rotina_falha_em_vez_de_sair_verde(tmp_path, monkeypatch, capsys):
+    """Saia com 0: a semana ficava sem e-mail e com o job verde."""
+    monkeypatch.setattr(m, "DATA", tmp_path)
+    assert m.main() == 1
+    (tmp_path / "ppi.json").write_text("{truncado", encoding="utf-8")
+    assert m.main() == 1
+    assert "::error::" in capsys.readouterr().out
+
+
+def test_texto_do_alerta_nao_vira_html():
+    assert "&lt;b&gt; &amp; 5%" in m._caixa("Avisos", ["<b> & 5%"], "#fff", "#fff", "#000", "#000")

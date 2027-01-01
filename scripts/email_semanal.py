@@ -37,6 +37,7 @@ import sys
 import time
 from datetime import date
 from email.message import EmailMessage
+from html import escape
 from pathlib import Path
 
 # Os formatadores moram em comum.py: estavam reimplementados aqui e, com outros
@@ -311,7 +312,7 @@ def render_texto(linhas, alerts, erros, avisos, sem_ppi, sem_def):
 
 
 def _caixa(titulo, itens, fundo, borda, cor_titulo, cor_texto):
-    li = "".join(f"<li style='margin-bottom:5px;'>{i}</li>" for i in itens)
+    li = "".join(f"<li style='margin-bottom:5px;'>{escape(i)}</li>" for i in itens)
     return f"""
   <div style="background:{fundo};border:1px solid {borda};border-radius:10px;padding:13px 16px;margin-bottom:18px;">
     <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:{cor_titulo};margin-bottom:7px;">{titulo}</div>
@@ -507,8 +508,10 @@ def enviar(assunto, texto, html, anexos):
 def main() -> int:
     ppi = load("ppi.json")
     if not ppi:
-        print("[email] ppi.json ausente; nada a enviar.")
-        return 0
+        # O arquivo e versionado: sem ele algo quebrou antes, e sair com 0 deixava
+        # o job verde numa semana em que ninguem recebeu o e-mail.
+        print("::error::ppi.json ausente ou ilegivel; o e-mail da semana nao saiu.")
+        return 1
     defas = load("defasagem.json")
     qual = load("qualidade.json")
 
