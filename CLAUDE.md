@@ -104,6 +104,11 @@ projeto já quebrou alguma vez.
    `defasagem_indisponivel` ou `defasagem_falhou`. Engolir a exceção ali deixava a
    defasagem velha no ar sem aviso.
 
+9. **Série que encolhe não substitui a publicada.** `build_data.preservar_encolhidas()`
+   mantém a série maior e publica `serie_preservada` a cada execução. Gravar a truncada
+   fazia o alerta durar um dia: na coleta seguinte ela já era a "anterior" e a comparação
+   batia. Encolhimento conferido na ANP se aceita em `SERIES_ACEITAS`.
+
 ---
 
 ## Workflows

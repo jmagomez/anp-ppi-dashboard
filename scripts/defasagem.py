@@ -103,6 +103,10 @@ AMOSTRA_VIZINHAS = 2
 # 10,4%, com reajuste de so 0,8% no mes, e virou a maior defasagem da serie.
 QAV_SALTO = 0.08
 
+# A planilha de produtores sai cerca de dez dias depois do fim da semana: uma ou
+# duas semanas atras do PPI e normal. Acima disso, ela parou.
+DEFASAGEM_ATRASO_DIAS = 14
+
 # As portarias da subvencao valem 30 dias; avisar com 15 da tempo de conferir.
 AVISO_SUBVENCAO_DIAS = 15
 COL_PRODUTO, COL_INI, COL_FIM, COL_BRASIL = 0, 1, 2, 8
@@ -261,6 +265,40 @@ def alertas_salto_qav(data: dict) -> list:
                   f"variação: pode ser dado preliminar ou mudança em quem vendeu na semana. Leia "
                   f"a defasagem dessa semana com cautela."),
     }]
+
+
+def alertas_ausencia(products: dict, data: dict, checks: dict) -> list:
+    """Avisa quando um produto saiu da defasagem ou parou enquanto o PPI anda.
+
+    Os dois casos eram mudos: produto renomeado na planilha sumia do painel, e
+    planilha parada so deixava a ultima semana cada vez mais velha. A semana sem
+    aliquota tem alerta proprio (`cobertura_parada`) e nao entra aqui.
+    """
+    avisos = []
+    for key in MATCH:
+        ppi = products.get(key)
+        if not ppi or not ppi["weeks"]:
+            continue
+        rotulo = ppi["label"]
+        if key not in data:
+            avisos.append({
+                "codigo": "defasagem_ausente", "produto": key, "label": rotulo, "nivel": "erro",
+                "texto": (f"{rotulo}: sem defasagem nesta execução ({checks.get(key, {}).get('status', 'sem dado')}). "
+                          f"O produto pode ter mudado de nome na planilha de produtores da ANP."),
+            })
+            continue
+        if data[key].get("cobertura", {}).get("sem_faixa_recente"):
+            continue
+        fim_ppi, fim_def = ppi["weeks"][-1]["end"], data[key]["weeks"][-1]["end"]
+        atraso = (date.fromisoformat(fim_ppi) - date.fromisoformat(fim_def)).days
+        if atraso > DEFASAGEM_ATRASO_DIAS:
+            avisos.append({
+                "codigo": "defasagem_atrasada", "produto": key, "label": rotulo, "nivel": "aviso",
+                "texto": (f"{rotulo}: a defasagem parou na semana encerrada em {fmt_data(fim_def)}, e o PPI já "
+                          f"está em {fmt_data(fim_ppi)}. A planilha de produtores da ANP costuma sair cerca de "
+                          f"dez dias depois do fim da semana; o atraso está em {atraso} dias."),
+            })
+    return avisos
 
 
 def semanas_atipicas(brasil: dict, regioes: dict) -> set:
@@ -734,6 +772,7 @@ def run(products: dict, out_dir: Path) -> list:
         diag["links"] = checar_links()
 
         alertas = (alertas_cobertura(data, trib, hoje_br())
+                   + alertas_ausencia(products, data, checks)
                    + alertas_subvencao(data, subv, hoje_br())
                    + alertas_amostra(data)
                    + alertas_salto_qav(data))
