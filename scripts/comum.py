@@ -22,25 +22,14 @@ import requests
 
 BR_TZ = timezone(timedelta(hours=-3))
 
-# Pagina de onde o arquivo e linkado. Vai no Referer: o edge do gov.br trata
-# requisicao sem Referer e sem Accept-Language como trafego nao humano, e o
-# sintoma e RESET de conexao, nao 403 -- nao da para distinguir de queda.
-PAGINA_PRECOS = ("https://www.gov.br/anp/pt-br/assuntos/"
-                 "precos-e-defesa-da-concorrencia/precos")
-
-# UA de navegador real. O anterior se identificava como robo
-# ("anp-ppi-dashboard/1.0"), que e honesto e e exatamente o que um WAF
-# descarta. Nao e disfarce: o Referer e a pagina publica de onde o arquivo e
-# linkado, e a taxa e de uma requisicao por dia.
+# O robo diz quem e e onde reclamar. De 24/11/2026 a 01/01/2027 ele se
+# apresentava como Chrome, com um Referer de quem teria navegado pela pagina: nao
+# resolveu o bloqueio que motivou a troca (run #158) e escondia da ANP quem baixa.
+# Em 01/01/2027, do servidor do GitHub, as duas planilhas e a pagina responderam
+# 200 com este cabecalho, em 6 de 6 pedidos (run #110 do ci.yml).
 HEADERS = {
-    "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                   "AppleWebKit/537.36 (KHTML, like Gecko) "
-                   "Chrome/131.0.0.0 Safari/537.36"),
-    "Accept": ("text/html,application/xhtml+xml,application/xml;q=0.9,"
-               "application/vnd.openxmlformats-officedocument."
-               "spreadsheetml.sheet,*/*;q=0.8"),
-    "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
-    "Referer": PAGINA_PRECOS,
+    "User-Agent": "anp-ppi-dashboard/1.1 (+https://github.com/jmagomez/anp-ppi-dashboard)",
+    "Accept-Language": "pt-BR",
 }
 
 

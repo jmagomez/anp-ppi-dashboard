@@ -120,14 +120,13 @@ def test_recupera_na_segunda_tentativa(monkeypatch, sem_relogio):
     assert len(comum.baixar("http://x", **sem_relogio)) == 20000
 
 
-def test_headers_parecem_navegador(monkeypatch, sem_relogio):
-    """O UA anterior se identificava como robo, que e exatamente o que um WAF
-    descarta. O Referer e a pagina publica de onde o arquivo e linkado."""
+def test_coleta_se_identifica_como_robo(monkeypatch, sem_relogio):
+    """Nome do projeto e endereco para contato; nada que imite navegador."""
     s = com_sessao(monkeypatch, [Resposta()])
     comum.baixar("http://x", **sem_relogio)
-    assert "Chrome" in s.headers["User-Agent"]
-    assert "anp-ppi-dashboard" not in s.headers["User-Agent"]
-    assert s.headers["Referer"].startswith("https://www.gov.br/anp/")
+    agente = s.headers["User-Agent"]
+    assert agente.startswith("anp-ppi-dashboard/") and "https://github.com/jmagomez/" in agente
+    assert "Mozilla" not in agente and "Chrome" not in agente and "Referer" not in s.headers
     assert s.headers["Accept-Language"].startswith("pt-BR")
 
 
