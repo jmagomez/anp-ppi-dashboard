@@ -129,7 +129,7 @@ degrada com aviso em vez de falhar. Quem decide erro contra aviso é o
 
 ```bash
 pip install -r requirements.txt pytest ruff
-pytest tests -q                       # 221 testes, todos offline
+pytest tests -q                       # todos offline
 ruff check --select E9,F scripts tests smoke
 ```
 
@@ -137,7 +137,7 @@ O CI roda exatamente isso, e mais um job separado com o **teste de fumaça do pa
 
 ```bash
 pip install pytest playwright && playwright install chromium
-pytest smoke -q                       # 10 testes, precisam de navegador
+pytest smoke -q                       # precisam de navegador
 ```
 
 **`smoke/` fica fora de `tests/` de propósito.** A suíte de `tests/` é offline e roda em
